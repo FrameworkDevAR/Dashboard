@@ -52,7 +52,7 @@ const List = Styled.div`
 function SettingList(props) {
     const {
         isHidden, className, message, addMessage, noneMessage,
-        items, onAdd, onSort, children,
+        isAddDisabled, items, onAdd, onSort, children,
     } = props;
 
 
@@ -108,6 +108,7 @@ function SettingList(props) {
                 variant="outlined"
                 message={addMessage}
                 icon="add"
+                isDisabled={isAddDisabled}
                 onClick={onAdd}
             />
         </Header>}
@@ -125,15 +126,16 @@ function SettingList(props) {
  * @type {object} propTypes
  */
 SettingList.propTypes = {
-    isHidden    : PropTypes.bool,
-    className   : PropTypes.string,
-    message     : PropTypes.string,
-    addMessage  : PropTypes.string,
-    noneMessage : PropTypes.string.isRequired,
-    items       : PropTypes.array.isRequired,
-    onAdd       : PropTypes.func,
-    onSort      : PropTypes.func,
-    children    : PropTypes.any,
+    isHidden      : PropTypes.bool,
+    className     : PropTypes.string,
+    message       : PropTypes.string,
+    addMessage    : PropTypes.string,
+    noneMessage   : PropTypes.string.isRequired,
+    isAddDisabled : PropTypes.bool,
+    items         : PropTypes.array.isRequired,
+    onAdd         : PropTypes.func,
+    onSort        : PropTypes.func,
+    children      : PropTypes.any,
 };
 
 /**
@@ -141,9 +143,10 @@ SettingList.propTypes = {
  * @type {object} defaultProps
  */
 SettingList.defaultProps = {
-    isHidden   : false,
-    className  : "",
-    addMessage : "GENERAL_ADD",
+    isHidden      : false,
+    className     : "",
+    addMessage    : "GENERAL_ADD",
+    isAddDisabled : false,
 };
 
 export default SettingList;
