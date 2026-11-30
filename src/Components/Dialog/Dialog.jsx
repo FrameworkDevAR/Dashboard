@@ -223,9 +223,10 @@ function Dialog(props) {
     let   withFooter = Boolean(hasFooter);
     let   twoRows    = false;
 
-    // A footer with a secondary button takes two rows on a phone, so the body leaves the space
+    // A footer with a secondary button takes two rows on a phone, so the body leaves the space.
+    // A hidden footer takes none
     for (const [ key, child ] of Utils.getChildren(children).entries()) {
-        if (child.type === DialogFooter) {
+        if (child.type === DialogFooter && !child.props.isHidden) {
             withFooter = true;
             twoRows    = Boolean(child.props.secondary || child.props.tertiary);
         }

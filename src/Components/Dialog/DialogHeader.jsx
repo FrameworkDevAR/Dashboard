@@ -29,6 +29,11 @@ const Header = Styled.header.attrs(({ isError }) => ({ isError }))`
         padding-right: 16px;
         padding-left: 16px;
     }
+    @media (max-width: 700px) {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: var(--dialog-header);
+    }
 `;
 
 const Start = Styled.div`
@@ -66,6 +71,30 @@ const Title = Styled(H2)`
 const Detail = Styled.span.attrs(({ isSmall }) => ({ isSmall }))`
     flex: 1;
     ${(props) => props.isSmall && "font-size: 15px;"}
+
+    @media (max-width: 700px) {
+        display: none;
+    }
+`;
+
+const Separator = Styled.span`
+    @media (max-width: 700px) {
+        display: none;
+    }
+`;
+
+const NarrowDetail = Styled.h3`
+    display: none;
+
+    @media (max-width: 700px) {
+        display: block;
+        flex-basis: 100%;
+        margin: 4px 0 0;
+        font-size: 15px;
+        font-weight: 400;
+        font-family: var(--title-font);
+        letter-spacing: var(--title-letter-spacing);
+    }
 `;
 
 
@@ -88,7 +117,7 @@ function DialogHeader(props) {
             {!!icon && <Icon icon={icon} size="24" />}
             {detail ? <Title>
                 <span>{NLS.get(message)}</span>
-                <span>·</span>
+                <Separator>·</Separator>
                 <Detail isSmall={smallDetail}>{detail}</Detail>
             </Title> : <H2>{NLS.get(message)}</H2>}
             {!childrenOnEnd && children}
@@ -103,6 +132,7 @@ function DialogHeader(props) {
                 isSmall
             />
         </End>
+        {!!detail && <NarrowDetail>{detail}</NarrowDetail>}
     </Header>;
 }
 
