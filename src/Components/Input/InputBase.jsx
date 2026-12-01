@@ -25,6 +25,7 @@ const Input = Styled.input`
     &:disabled {
         box-shadow: none;
         color: var(--input-disabled-color);
+        background-color: transparent;
     }
     &::placeholder {
         color: var(--darkest-gray);
