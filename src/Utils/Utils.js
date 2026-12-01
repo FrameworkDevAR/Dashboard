@@ -724,6 +724,20 @@ function formatNumber(number, decimals = 0, maxForDecimals = 1000, alwaysShowDec
 }
 
 /**
+ * Formats a number in short, like 1,2 mil for 1234 or 2,5 M for 2500000
+ * @param {number} number
+ * @returns {string}
+ */
+function formatShortNumber(number) {
+    // The units and the decimal separator follow the language of the interface, and a
+    // single decimal is shown when it is not 0
+    return new Intl.NumberFormat(NLS.getCurrentLang(), {
+        notation              : "compact",
+        maximumFractionDigits : 1,
+    }).format(number);
+}
+
+/**
  * Calculates and formats a percent
  * @param {number}   number
  * @param {number}   total
@@ -2018,6 +2032,7 @@ export default {
     upperCaseToCamelCase,
     upperCaseToPascalCase,
     formatNumber,
+    formatShortNumber,
     formatPercent,
     formatPrice,
     getPageText,
