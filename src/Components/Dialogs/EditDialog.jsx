@@ -42,7 +42,7 @@ function EditDialog(props) {
         cancel, cancelVariant, onClose, onCancel,
         secondary, secondaryVariant, secondaryIcon, secondaryLoading, onSecondary,
         tertiary, tertiaryVariant, tertiaryIcon, tertiaryLoading, onTertiary,
-        aside, asideWidth, keepAside, children,
+        footerActions, aside, asideWidth, keepAside, children,
     } = props;
 
 
@@ -104,7 +104,9 @@ function EditDialog(props) {
             tertiaryIcon={tertiaryIcon}
             tertiaryLoading={tertiaryLoading}
             onTertiary={onTertiary}
-        />}
+        >
+            {footerActions}
+        </DialogFooter>}
     </Dialog>;
 }
 
@@ -156,6 +158,7 @@ EditDialog.propTypes = {
     tertiaryIcon     : PropTypes.string,
     tertiaryLoading  : PropTypes.bool,
     onTertiary       : PropTypes.func,
+    footerActions    : PropTypes.any,
     aside            : PropTypes.any,
     asideWidth       : PropTypes.number,
     keepAside        : PropTypes.bool,
