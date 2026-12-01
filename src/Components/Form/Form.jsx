@@ -29,6 +29,35 @@ const Content = Styled.div`
 function Form(props) {
     const { passedRef, className, error, noAutoFocus, onSubmit, children } = props;
 
+    // The References
+    const contentRef = React.useRef(null);
+    const errorsRef  = React.useRef(0);
+
+
+    // Shows the first error when the errors appear, as after a submit it can be outside
+    // of the scroll of a long Form and nothing would say why it was not saved
+    React.useEffect(() => {
+        const node = contentRef.current;
+        if (!node) {
+            return;
+        }
+        const errors = node.querySelectorAll(".form-error, .inputfield-error");
+        if (errors.length && !errorsRef.current) {
+            errors[0].scrollIntoView({ block : "center", behavior : "smooth" });
+        }
+        errorsRef.current = errors.length;
+    });
+
+    // Sets the Content in both References
+    const setContentRef = (node) => {
+        contentRef.current = node;
+        if (typeof passedRef === "function") {
+            passedRef(node);
+        } else if (passedRef) {
+            passedRef.current = node;
+        }
+    };
+
 
     // Clone the Children
     const items   = [];
@@ -44,7 +73,7 @@ function Form(props) {
 
 
     // Do the Render
-    return <Content ref={passedRef} className={className}>
+    return <Content ref={setContentRef} className={className}>
         <Banner
             className="form-error"
             isTight

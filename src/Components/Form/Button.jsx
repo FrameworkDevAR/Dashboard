@@ -320,7 +320,7 @@ function Button(props) {
         passedRef, isHidden, className, variant,
         isDisabled, isSmall, fullWidth, noWrap, isLoading,
         icon, afterIcon, message, badge, withMark,
-        tooltip, tooltipVariant, children,
+        tooltip, tooltipVariant, tooltipWidth, children,
     } = props;
 
     const defaultRef = React.useRef(null);
@@ -332,7 +332,7 @@ function Button(props) {
     // Handles the Tooltip
     const handleTooltip = () => {
         if (tooltip) {
-            showTooltip(elementRef, tooltipVariant, tooltip);
+            showTooltip(elementRef, tooltipVariant, tooltip, tooltipWidth);
         }
     };
 
@@ -409,6 +409,7 @@ Button.propTypes = {
     message        : PropTypes.string,
     tooltip        : PropTypes.string,
     tooltipVariant : PropTypes.string,
+    tooltipWidth   : PropTypes.number,
     isDisabled     : PropTypes.bool,
     isSmall        : PropTypes.bool,
     fullWidth      : PropTypes.bool,
@@ -438,6 +439,7 @@ Button.defaultProps = {
     className      : "",
     tooltip        : "",
     tooltipVariant : "bottom",
+    tooltipWidth   : 0,
     isDisabled     : false,
     isSmall        : false,
     fullWidth      : false,
