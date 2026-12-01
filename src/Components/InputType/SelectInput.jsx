@@ -155,7 +155,7 @@ function SelectInput(props) {
             if (typeof item === "string") {
                 itemData = { key : item, value : item };
             }
-            const { key, value, icon : itemIcon, description, isTitle, level } = itemData;
+            const { key, value, icon : itemIcon, description, isTitle, hasLine, level } = itemData;
 
             // The color and the avatar of an option are only shown when the input asks for them
             const avatar = { name : NLS.get(value), email : itemData.email || "", avatar : itemData.avatar || "" };
@@ -169,6 +169,7 @@ function SelectInput(props) {
                 icon        : itemIcon || "",
                 description : description ? NLS.get(description) : Utils.getValue(descItems, "key", key, "value"),
                 isTitle     : Boolean(isTitle),
+                hasLine     : Boolean(hasLine),
                 level       : Number(level) || 0,
             });
         }
@@ -598,13 +599,14 @@ function SelectInput(props) {
             maxHeight={style.maxHeight}
             opacity={style.opacity}
         >
-            {filteredOptions.map(({ key, value, text, message, icon : optionIcon, color, avatar, description, isTitle, level }, index) => <InputOption
+            {filteredOptions.map(({ key, value, text, message, icon : optionIcon, color, avatar, description, isTitle, hasLine, level }, index) => <InputOption
                 key={key}
                 className={`input-option-${index}`}
                 hasCreate={hasCreate}
                 forCreate={value === "__create__"}
                 isOnlyOption={isOnlyOption}
                 isTitle={isTitle}
+                hasLine={hasLine}
                 leftSpace={hasTitles && !isTitle && !optionIcon}
                 level={level}
                 icon={optionIcon}

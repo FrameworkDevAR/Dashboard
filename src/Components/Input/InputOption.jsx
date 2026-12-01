@@ -14,7 +14,7 @@ import Avatar               from "../Avatar/Avatar";
 
 
 // Styles
-const Container = Styled.li.attrs(({ hasValue, forValue, hasCreate, forCreate, isOnlyOption, isSelected, isTitle, leftSpace, level }) => ({ hasValue, forValue, hasCreate, forCreate, isOnlyOption, isSelected, isTitle, leftSpace, level }))`
+const Container = Styled.li.attrs(({ hasValue, forValue, hasCreate, forCreate, hasLine, isOnlyOption, isSelected, isTitle, leftSpace, level }) => ({ hasValue, forValue, hasCreate, forCreate, hasLine, isOnlyOption, isSelected, isTitle, leftSpace, level }))`
     margin: 0;
     color: var(--title-color);
     background-color: var(--menu-background, var(--white-color));
@@ -73,6 +73,12 @@ const Container = Styled.li.attrs(({ hasValue, forValue, hasCreate, forCreate, i
         margin-top: 4px;
         padding-top: 4px;
         border-top: 2px solid var(--border-color-light);
+    `}
+
+    ${(props) => props.hasLine && `
+        padding-bottom: 4px;
+        margin-bottom: 4px;
+        border-bottom: 2px solid var(--border-color-light);
     `}
 `;
 
@@ -168,7 +174,7 @@ function InputOption(props) {
     const {
         isHidden, className,
         hasValue, forValue,
-        hasCreate, forCreate, isOnlyOption, isTitle, leftSpace, level,
+        hasCreate, forCreate, hasLine, isOnlyOption, isTitle, leftSpace, level,
         icon, color, avatar, content, message, description, inlineDescription,
         isSelected, hasChecks, isChecked, onMouseDown,
         direction, onClose, children,
@@ -208,6 +214,7 @@ function InputOption(props) {
             forValue={forValue}
             hasCreate={hasCreate}
             forCreate={forCreate}
+            hasLine={hasLine}
             isOnlyOption={isOnlyOption}
             isTitle={isTitle}
             leftSpace={leftSpace}
@@ -280,6 +287,7 @@ InputOption.propTypes = {
     forValue          : PropTypes.bool,
     hasCreate         : PropTypes.bool,
     forCreate         : PropTypes.bool,
+    hasLine           : PropTypes.bool,
     isOnlyOption      : PropTypes.bool,
     isTitle           : PropTypes.bool,
     leftSpace         : PropTypes.bool,
@@ -310,6 +318,7 @@ InputOption.defaultProps = {
     direction    : "right",
     hasCreate    : false,
     forCreate    : false,
+    hasLine      : false,
     isOnlyOption : false,
     isTitle      : false,
     leftSpace    : false,
