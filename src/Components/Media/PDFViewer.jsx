@@ -1,9 +1,33 @@
 import React                from "react";
 import PropTypes            from "prop-types";
-import { Document, Page }   from "react-pdf";
+import pdfWorker            from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
 // Components
 import CircularLoader       from "../Loader/CircularLoader";
+
+// Styles
+import "react-pdf/dist/Page/AnnotationLayer.css";
+import "react-pdf/dist/Page/TextLayer.css";
+
+
+
+/**
+ * Loads the given Component of react-pdf, as pdf.js is a big part of the bundle
+ * @param {string} name
+ * @returns {Promise<object>}
+ */
+function loadPDF(name) {
+    return import("react-pdf").then((module) => {
+        // The Worker is taken from the package, as the one of the CDN has to match the version
+        // react-pdf installs and is asked for over http, which the browser refuses to load
+        module.pdfjs.GlobalWorkerOptions.workerSrc = pdfWorker;
+        return { default : module[name] };
+    });
+}
+
+// The Components of react-pdf, which only load when a PDF is shown
+export const Document = React.lazy(() => loadPDF("Document"));
+export const Page     = React.lazy(() => loadPDF("Page"));
 
 
 
@@ -36,18 +60,20 @@ function PDFViewer(props) {
     if (!source) {
         return <React.Fragment />;
     }
-    return <Document
-        className={className}
-        file={source}
-        error={error}
-        onLoadSuccess={handleLoaded}
-        loading={<CircularLoader withSpacing />}
-    >
-        <Page
-            pageNumber={currentPage}
-            width={maxWidth}
-        />
-    </Document>;
+    return <React.Suspense fallback={<CircularLoader withSpacing />}>
+        <Document
+            className={className}
+            file={source}
+            error={error}
+            onLoadSuccess={handleLoaded}
+            loading={<CircularLoader withSpacing />}
+        >
+            <Page
+                pageNumber={currentPage}
+                width={maxWidth}
+            />
+        </Document>
+    </React.Suspense>;
 }
 
 /**
