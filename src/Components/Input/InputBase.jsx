@@ -33,6 +33,10 @@ const Input = Styled.input`
     &:-webkit-autofill {
         -webkit-box-shadow: 0 0 0px 1000px white inset;
     }
+    &::-webkit-datetime-edit-fields-wrapper,
+    &::-webkit-calendar-picker-indicator {
+        padding: 0;
+    }
 `;
 
 
