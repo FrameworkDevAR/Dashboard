@@ -56,6 +56,7 @@ InputItem.propTypes = {
     customText      : PropTypes.string,
     customKey       : PropTypes.string,
     hasClear        : PropTypes.bool,
+    withRelative    : PropTypes.bool,
     hideClear       : PropTypes.bool,
     createOption    : PropTypes.string,
     onCreate        : PropTypes.func,

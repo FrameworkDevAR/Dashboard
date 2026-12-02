@@ -329,6 +329,7 @@ InputField.propTypes = {
     noNewLines        : PropTypes.bool,
     minValue          : PropTypes.oneOfType([ PropTypes.string, PropTypes.number ]),
     withSteps         : PropTypes.bool,
+    withRelative      : PropTypes.bool,
     maxValue          : PropTypes.oneOfType([ PropTypes.string, PropTypes.number ]),
     maxAmount         : PropTypes.number,
     maxLength         : PropTypes.number,

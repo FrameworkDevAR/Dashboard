@@ -11,6 +11,7 @@ import ChipsInput           from "../InputType/ChipsInput";
 import ChooserInput         from "../InputType/ChooserInput";
 import CodeInput            from "../InputType/CodeInput";
 import ColorInput           from "../InputType/ColorInput";
+import DateInput            from "../InputType/DateInput";
 import DoubleInput          from "../InputType/DoubleInput";
 import EditorInput          from "../InputType/EditorInput";
 import EmailsInput          from "../InputType/EmailsInput";
@@ -56,6 +57,8 @@ function Input(props) {
         return <CodeInput {...props} />;
     case InputType.COLOR:
         return <ColorInput {...props} />;
+    case InputType.DATE:
+        return <DateInput {...props} />;
     case InputType.DOUBLE:
         return <DoubleInput {...props} />;
     case InputType.EDITOR:
