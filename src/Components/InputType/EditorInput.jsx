@@ -551,11 +551,17 @@ function EditorInput(props) {
         }
     };
 
-    // Handles the Leave of the mouse, or the scroll, which takes the handles away
-    const handleResizeLeave = () => {
-        if (!resizeRef.current.isDragging) {
-            showResize(null);
+    // Handles the Leave of the mouse, or the scroll, which takes the handles away. The handles
+    // are outside of the content, so going from the image to them, or back, keeps them
+    const handleResizeLeave = (e) => {
+        const target = e.relatedTarget;
+        if (resizeRef.current.isDragging) {
+            return;
         }
+        if (target instanceof Element && (target.closest(".editor-resize") || target === resizeRef.current.image)) {
+            return;
+        }
+        showResize(null);
     };
 
     // Handles the Mouse Down on a handle, which resizes the image while it is dragged keeping
@@ -1369,8 +1375,15 @@ function EditorInput(props) {
                 />
             </Content>
             {Boolean(resize) && <Resize className="editor-resize" style={resize}>
-                <ResizeHandle isLeft onMouseDown={(e) => handleResizeStart(e, true)} />
-                <ResizeHandle onMouseDown={(e) => handleResizeStart(e, false)} />
+                <ResizeHandle
+                    isLeft
+                    onMouseDown={(e) => handleResizeStart(e, true)}
+                    onMouseLeave={handleResizeLeave}
+                />
+                <ResizeHandle
+                    onMouseDown={(e) => handleResizeStart(e, false)}
+                    onMouseLeave={handleResizeLeave}
+                />
             </Resize>}
             {Boolean(onUpload) && <FileInput
                 ref={uploadRef}
