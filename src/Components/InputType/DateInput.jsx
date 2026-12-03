@@ -38,15 +38,15 @@ const Select = Styled.div`
     display: flex;
     align-items: center;
     flex-shrink: 0;
-    gap: 2px;
-    height: 24px;
-    margin-right: 4px;
-    padding: 0 4px 0 8px;
+    gap: 1px;
+    height: 20px;
+    margin: -2px 4px -2px 0;
+    padding: 0 2px 0 6px;
     border: 1px solid var(--input-border-color);
     border-radius: var(--border-radius);
     background-color: var(--lighter-gray);
     color: var(--font-light);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
@@ -63,7 +63,7 @@ const Steps = Styled.div`
     align-items: center;
     align-self: stretch;
     max-width: 110px;
-    margin-right: auto;
+    margin: -1px auto -1px 0;
 `;
 
 const Step = Styled(IconLink)`
@@ -255,7 +255,7 @@ function DateInput(props) {
     >
         <Select ref={selectRef} onClick={handleSelect}>
             {NLS.get(MODES[mode])}
-            <Icon icon="expand" size="16" />
+            <Icon icon="expand" size="14" />
         </Select>
 
         {(mode === "fixed" || mode === "variable") && <InputBase
