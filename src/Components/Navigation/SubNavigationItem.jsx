@@ -110,7 +110,7 @@ const NavActions = Styled.div.attrs(({ hideActions }) => ({ hideActions }))`
  */
 function SubNavigationItem(props) {
     const {
-        action, isSelected, message, url, href, emoji, icon, iconColor, afterIcon,
+        action, isSelected, message, url, href, emoji, initials, icon, iconColor, afterIcon,
         amount, badge, onAction, onClick, noClose,
         hideActions, canEdit, canDelete, canCollapse, isCollapsed, elemID, onGrab, withAccent, children,
     } = props;
@@ -203,6 +203,7 @@ function SubNavigationItem(props) {
                 message={cnt}
                 href={url ? menuUrl : href}
                 emoji={emoji}
+                initials={initials}
                 icon={icn}
                 iconColor={iconColor}
                 afterIcon={afterIcon}
@@ -255,6 +256,7 @@ SubNavigationItem.propTypes = {
     url         : PropTypes.string,
     href        : PropTypes.string,
     emoji       : PropTypes.string,
+    initials    : PropTypes.string,
     icon        : PropTypes.string,
     iconColor   : PropTypes.string,
     afterIcon   : PropTypes.string,

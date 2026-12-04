@@ -57,6 +57,10 @@ const NavLink = Styled(Link).attrs(({ isSmall }) => ({ isSmall }))`
     padding: ${(props) => props.isSmall ? "2px 6px 2px 2px" : "9px 12px"};
     transition: all 0.2s ease-in-out;
 
+    &:has(.link-initials) {
+        padding: 6px 2px;
+    }
+
     &:hover {
         color: var(--link-hover);
         background-color: var(--link-background, transparent);
@@ -160,6 +164,15 @@ const Content = Styled.div.attrs(({ onlyIcon }) => ({ onlyIcon }))`
     `}
 `;
 
+const Initials = Styled.span`
+    min-width: 20px;
+    white-space: nowrap;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+`;
+
 const Emoji = Styled.div`
     font-size: 1.4em;
     line-height: 1em;
@@ -190,7 +203,7 @@ function MenuLink(props) {
     const {
         isHidden, passedRef, variant, className,
         isSelected, isDisabled, onlyIcon, isSmall, isButton,
-        target, message, emoji, html, icon, iconColor, afterIcon, amount, badge,
+        target, message, emoji, initials, html, icon, iconColor, afterIcon, amount, badge,
         tooltip, tooltipVariant, tooltipWidth, tooltipDelay,
         onMouseEnter, onMouseLeave, children,
     } = props;
@@ -229,6 +242,7 @@ function MenuLink(props) {
     const hasContent   = Boolean(!onlyIcon && content && !html);
     const hasAmount    = Boolean(!onlyIcon && amount !== undefined);
     const hasAfterIcon = Boolean(!onlyIcon && afterIcon);
+    const hasInitials  = Boolean(onlyIcon && initials);
     const onClick      = Navigate.useLink(props);
 
 
@@ -251,7 +265,10 @@ function MenuLink(props) {
         onMouseLeave={handleMouseLeave}
     >
         <Content onlyIcon={onlyIcon}>
-            {!!icon && <Icon
+            {hasInitials && <Initials className="link-initials">
+                {initials}
+            </Initials>}
+            {!!icon && !hasInitials && <Icon
                 className="link-preicon"
                 icon={icon}
                 color={iconColor}
@@ -289,6 +306,7 @@ MenuLink.propTypes = {
     variant        : PropTypes.string,
     message        : PropTypes.oneOfType([ PropTypes.string, PropTypes.number ]),
     emoji          : PropTypes.string,
+    initials       : PropTypes.string,
     icon           : PropTypes.string,
     iconColor      : PropTypes.string,
     afterIcon      : PropTypes.string,

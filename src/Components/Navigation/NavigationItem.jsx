@@ -108,7 +108,7 @@ const NavHover = Styled.div.attrs(({ hideActions }) => ({ hideActions }))`
  */
 function NavigationItem(props) {
     const {
-        className, message, html, url, href, emoji,
+        className, message, html, url, href, emoji, initials,
         icon, iconColor, afterIcon, amount, badge,
         elemID, isSelected, useExact, isDisabled, smallNav,
         onAction, onClick, noClose,
@@ -212,6 +212,7 @@ function NavigationItem(props) {
                 href={url ? menuUrl : href}
                 onClick={handleClick}
                 emoji={emoji}
+                initials={initials}
                 icon={icon}
                 iconColor={iconColor}
                 afterIcon={afterIcon}
@@ -273,6 +274,7 @@ NavigationItem.propTypes = {
     url              : PropTypes.string,
     href             : PropTypes.string,
     emoji            : PropTypes.string,
+    initials         : PropTypes.string,
     icon             : PropTypes.string,
     iconColor        : PropTypes.string,
     afterIcon        : PropTypes.string,
