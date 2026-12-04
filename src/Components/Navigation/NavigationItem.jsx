@@ -181,7 +181,7 @@ function NavigationItem(props) {
 
 
     // Variables
-    const hasActions   = canEdit || canDelete || canCollapse || (Boolean(actions) && !isSmallNav);
+    const hasActions   = !isSmallNav && (canEdit || canDelete || canCollapse || Boolean(actions));
     const canDrag      = !isSmallNav && Boolean(onGrab);
     const selected     = shouldSelect();
     const showChildren = !canCollapse || !isCollapsed;
@@ -225,7 +225,7 @@ function NavigationItem(props) {
             {/* The actions can show only on hover, but the arrow to collapse always shows, last */}
             {hasActions && <NavActions className="nav-actions">
                 <NavHover className="nav-hover" hideActions={hideActions}>
-                    {!isSmallNav && actions}
+                    {actions}
                     {canEdit && <NavIcon
                         variant="black"
                         isSelected={selected}
@@ -240,7 +240,7 @@ function NavigationItem(props) {
                         isSmall
                     />}
                 </NavHover>
-                {(canCollapse && !isSmallNav) && <NavIcon
+                {canCollapse && <NavIcon
                     variant="black"
                     isSelected={selected}
                     icon={isCollapsed ? "closed" : "open"}
