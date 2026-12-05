@@ -80,7 +80,7 @@ function InputField(props) {
     const {
         passedRef, isHidden, className, type, name,
         label, labelTooltip, icon, postIcon, prefixText, suffixText, value,
-        error, helperText, helperSteps, width, fullWidth, isFilter, isRequired,
+        error, helperText, helperBelow, helperSteps, width, fullWidth, isFilter, isRequired,
         onChange, onInput, onFocus, onBlur,
         autoFocus, withLabel, shrinkLabel, bigLabel, outsideLabel, sideLabel,
         rightToggle, rightInput, atBottom, errorBackground, disabledBackground, isDisabled,
@@ -191,6 +191,7 @@ function InputField(props) {
     const withClear     = forceClear || (hasValue && !hideClear && (hasClear || InputType.hasClear(type)));
     const hasError      = Boolean(error);
     const hasHelperText = !hasError && Boolean(helperText);
+    const helperAbove   = hasOutside && !helperBelow;
     const hasSteps      = !hasError && Boolean(helperSteps && helperSteps.length);
     const stepsAbove    = hasOutside || !hasLabel;
 
@@ -247,7 +248,7 @@ function InputField(props) {
                 onCopy={onCopy}
             />
         </FieldTitle> : labelElem}
-        {(hasHelperText && hasOutside) && <FieldHelper className="inputfield-helper" isOutside>
+        {(hasHelperText && helperAbove) && <FieldHelper className="inputfield-helper" isOutside>
             {NLS.get(helperText)}
         </FieldHelper>}
         {(hasSteps && stepsAbove) && <FieldSteps className="inputfield-steps" isOutside>
@@ -286,7 +287,7 @@ function InputField(props) {
             error={error}
             useBackground={errorBackground}
         />
-        {(hasHelperText && !hasOutside && !rightToggle) && <FieldHelper className="inputfield-helper">
+        {(hasHelperText && !helperAbove && !rightToggle) && <FieldHelper className="inputfield-helper">
             {NLS.get(helperText)}
         </FieldHelper>}
         {(hasSteps && !stepsAbove && !rightToggle) && <FieldSteps className="inputfield-steps">
@@ -362,6 +363,7 @@ InputField.propTypes = {
     error             : PropTypes.oneOfType([ PropTypes.string, PropTypes.array ]),
     errors            : PropTypes.object,
     helperText        : PropTypes.string,
+    helperBelow       : PropTypes.bool,
     helperSteps       : PropTypes.array,
     counterText       : PropTypes.string,
     options           : PropTypes.oneOfType([ PropTypes.string, PropTypes.array ]),
