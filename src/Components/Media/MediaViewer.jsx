@@ -9,8 +9,13 @@ import Utils                from "../../Utils/Utils";
 // Components
 import Icon                 from "../Common/Icon";
 import IconLink             from "../Link/IconLink";
+import PDFViewer            from "./PDFViewer";
 
 
+
+// Constants
+const PDF_WIDTH   = 1000;
+const PDF_SPACING = 192;
 
 // Styles
 const Container = Styled.div`
@@ -114,6 +119,25 @@ const Frame = Styled.iframe`
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
 `;
 
+const PDFContent = Styled.div`
+    flex-shrink: 1;
+    min-height: 0;
+    max-width: 100%;
+    overflow: auto;
+    border-radius: var(--border-radius);
+    background-color: var(--white-color);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+`;
+
+const Pages = Styled.div`
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--white-color);
+`;
+
 const FileCard = Styled.a`
     display: flex;
     align-items: center;
@@ -179,7 +203,14 @@ function MediaViewer(props) {
     const { open, images, index, onClose } = props;
 
     // The Current State
-    const [ current, setCurrent ] = React.useState(index);
+    const [ current,   setCurrent   ] = React.useState(index);
+    const [ page,      setPage      ] = React.useState(1);
+    const [ pages,     setPages     ] = React.useState(0);
+    const [ pdfFailed, setPdfFailed ] = React.useState(false);
+    const [ pdfWidth,  setPdfWidth  ] = React.useState(PDF_WIDTH);
+
+    // The References
+    const pdfRef = React.useRef(null);
 
     // Returns the given index inside the Images, as the last one goes back to the first
     const getIndex = (value) => (value + images.length) % images.length;
@@ -189,6 +220,32 @@ function MediaViewer(props) {
     React.useEffect(() => {
         setCurrent(index);
     }, [ open, index ]);
+
+    // A PDF starts at its first page, and its pages are known once it loads
+    React.useEffect(() => {
+        setPage(1);
+        setPages(0);
+        setPdfFailed(false);
+    }, [ open, current ]);
+
+    // Each page of a PDF starts at its top
+    React.useEffect(() => {
+        if (pdfRef.current) {
+            pdfRef.current.scrollTop = 0;
+        }
+    }, [ page ]);
+
+    // The page of a PDF is drawn at its width, or at the one the window leaves for it, and
+    // it scrolls when it is taller than the viewer
+    React.useEffect(() => {
+        if (!open) {
+            return undefined;
+        }
+        const handleResize = () => setPdfWidth(Math.min(PDF_WIDTH, window.innerWidth - PDF_SPACING));
+        handleResize();
+        window.addEventListener("resize", handleResize);
+        return () => window.removeEventListener("resize", handleResize);
+    }, [ open ]);
 
     // The keys move between the Images and close the viewer. They are caught before the
     // rest of the page, which would close the dialog or the details under it. The Escape
@@ -250,6 +307,10 @@ function MediaViewer(props) {
     }
     const hasMany = images.length > 1;
 
+    // A PDF that can not be read is shown as a File, so it can still be opened
+    const isPDF  = Boolean(image.isPDF && !pdfFailed);
+    const isFile = Boolean(image.isFile || (image.isPDF && pdfFailed));
+
     return ReactDOM.createPortal(<Container onClick={handleClick}>
         <Header onClick={handleClick}>
             {hasMany && <Amount>{`${current + 1} / ${images.length}`}</Amount>}
@@ -290,18 +351,42 @@ function MediaViewer(props) {
                 src={image.url}
                 controls
             />}
-            {image.isPDF && <Frame
-                key={image.url}
-                src={image.url}
-                title={image.name}
-            />}
+            {isPDF && <PDFContent ref={pdfRef}>
+                <PDFViewer
+                    key={image.url}
+                    source={image.url}
+                    currentPage={page}
+                    maxWidth={pdfWidth}
+                    onLoad={setPages}
+                    onError={() => setPdfFailed(true)}
+                />
+            </PDFContent>}
+            {isPDF && pages > 1 && <Pages>
+                <IconLink
+                    variant="white"
+                    icon="prev"
+                    tooltip="GENERAL_PREV"
+                    onClick={() => setPage(page - 1)}
+                    isDisabled={page <= 1}
+                    isSmall
+                />
+                {`${page} / ${pages}`}
+                <IconLink
+                    variant="white"
+                    icon="next"
+                    tooltip="GENERAL_NEXT"
+                    onClick={() => setPage(page + 1)}
+                    isDisabled={page >= pages}
+                    isSmall
+                />
+            </Pages>}
             {image.isText && <Frame
                 key={image.url}
                 src={image.url}
                 title={image.name}
                 sandbox=""
             />}
-            {image.isFile && <FileCard href={image.url} target="_blank" rel="noopener">
+            {isFile && <FileCard href={image.url} target="_blank" rel="noopener">
                 <FileIcon color={image.color || "var(--white-color)"}>
                     <Icon icon={image.icon || "file"} size="32" />
                 </FileIcon>
@@ -314,7 +399,7 @@ function MediaViewer(props) {
                 src={image.url}
                 alt={image.name}
             />}
-            {!image.isFile && <Name>{image.name}</Name>}
+            {!isFile && <Name>{image.name}</Name>}
             {hasMany && <Arrow isNext>
                 <IconLink
                     variant="white"

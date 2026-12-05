@@ -37,7 +37,7 @@ export const Page     = React.lazy(() => loadPDF("Page"));
  * @returns {React.ReactElement}
  */
 function PDFViewer(props) {
-    const { className, source, error, currentPage, maxWidth, onLoad } = props;
+    const { className, source, error, currentPage, maxWidth, onLoad, onError } = props;
 
     // The Current State
     const [ isMounted, setMounted ] = React.useState(false);
@@ -66,6 +66,7 @@ function PDFViewer(props) {
             file={source}
             error={error}
             onLoadSuccess={handleLoaded}
+            onLoadError={onError}
             loading={<CircularLoader withSpacing />}
         >
             <Page
@@ -87,6 +88,7 @@ PDFViewer.propTypes = {
     currentPage : PropTypes.number,
     maxWidth    : PropTypes.number,
     onLoad      : PropTypes.func,
+    onError     : PropTypes.func,
 };
 
 /**
