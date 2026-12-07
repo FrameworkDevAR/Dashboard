@@ -24,6 +24,7 @@ const Container = Styled.ul.attrs(({ fillWidth, isMedium, isCentered, topSpace, 
     background-color: var(--pills-background);
     overflow-x: auto;
     scrollbar-width: none;
+    isolation: isolate;
 
     ${(props) => props.isMedium && `
         --pills-height: var(--pills-medium-height);
