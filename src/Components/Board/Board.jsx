@@ -442,12 +442,12 @@ function Board(props) {
             return collapsed.includes(columnID) ? COLLAPSED_SIZE : columnWidth;
         });
         // The Filler takes the space the Columns leave. One that is kept goes after them
-        // with its minimum width when there is no space left, and it is reached by scrolling
+        // as one more Column, and it is reached by scrolling when there is no space left
         if (hasFiller) {
-            columns.push(keepFiller ? `minmax(${fillerMinWidth}px, 1fr)` : "minmax(0, 1fr)");
+            columns.push(keepFiller ? columnWidth : "minmax(0, 1fr)");
         }
         return columns.join(" ");
-    }, [ columnKey, collapsed.length, hasFiller, columnWidth, keepFiller, fillerMinWidth ]);
+    }, [ columnKey, collapsed.length, hasFiller, columnWidth, keepFiller ]);
 
     // The Columns and the Cards only depend on these, so the same value is kept
     const context = React.useMemo(() => ({
