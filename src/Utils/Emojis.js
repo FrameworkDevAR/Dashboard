@@ -1,22 +1,21 @@
 // Constants
-const MAX_VERSION = 15;
-const MAX_RECENT  = 24;
-const RECENT_KEY  = "emojis-recent";
+const MAX_RECENT = 24;
+const RECENT_KEY = "emojis-recent";
 
 const LOADERS = {
-    es : () => import("emojibase-data/es/data.json"),
-    en : () => import("emojibase-data/en/data.json"),
+    es : () => import("../Data/Emojis.es.json"),
+    en : () => import("../Data/Emojis.en.json"),
 };
 
 const CATEGORIES = [
-    { key : "smileys",    icon : "emoji-smileys",    text : "EMOJI_SMILEYS",    groups : [ 0, 1 ] },
-    { key : "animals",    icon : "emoji-animals",    text : "EMOJI_ANIMALS",    groups : [ 3 ] },
-    { key : "food",       icon : "emoji-food",       text : "EMOJI_FOOD",       groups : [ 4 ] },
-    { key : "travel",     icon : "emoji-travel",     text : "EMOJI_TRAVEL",     groups : [ 5 ] },
-    { key : "activities", icon : "emoji-activities", text : "EMOJI_ACTIVITIES", groups : [ 6 ] },
-    { key : "objects",    icon : "emoji-objects",    text : "EMOJI_OBJECTS",    groups : [ 7 ] },
-    { key : "symbols",    icon : "emoji-symbols",    text : "EMOJI_SYMBOLS",    groups : [ 8 ] },
-    { key : "flags",      icon : "emoji-flags",      text : "EMOJI_FLAGS",      groups : [ 9 ] },
+    { key : "smileys",    icon : "emoji-smileys",    text : "EMOJI_SMILEYS"    },
+    { key : "animals",    icon : "emoji-animals",    text : "EMOJI_ANIMALS"    },
+    { key : "food",       icon : "emoji-food",       text : "EMOJI_FOOD"       },
+    { key : "travel",     icon : "emoji-travel",     text : "EMOJI_TRAVEL"     },
+    { key : "activities", icon : "emoji-activities", text : "EMOJI_ACTIVITIES" },
+    { key : "objects",    icon : "emoji-objects",    text : "EMOJI_OBJECTS"    },
+    { key : "symbols",    icon : "emoji-symbols",    text : "EMOJI_SYMBOLS"    },
+    { key : "flags",      icon : "emoji-flags",      text : "EMOJI_FLAGS"      },
 ];
 
 // Variables
@@ -44,21 +43,13 @@ async function load(language) {
         return cache[code];
     }
 
-    // The newest emojis are left out, as the devices that are not up to date show them as boxes,
-    // and so are the components, like the skin tones, which are not used alone
+    // Each file has the emojis of a Category as the emoji and the text it is searched by, in
+    // the order they are shown. They were taken once from emojibase-data, without the newest
+    // emojis, which the devices that are not up to date show as boxes, nor the skin tones
     const module = await LOADERS[code]();
-    const list   = module.default
-        .filter((elem) => elem.group !== undefined && elem.group !== 2 && elem.version <= MAX_VERSION)
-        .sort((a, b) => a.order - b.order)
-        .map((elem) => ({
-            emoji  : elem.emoji,
-            search : normalize([ elem.label, ...(elem.tags || []) ].join(" ")),
-            group  : elem.group,
-        }));
-
-    cache[code] = CATEGORIES.map((category) => ({
+    cache[code]  = CATEGORIES.map((category) => ({
         ...category,
-        emojis : list.filter((elem) => category.groups.includes(elem.group)),
+        emojis : module.default[category.key].map(([ emoji, search ]) => ({ emoji, search })),
     }));
     return cache[code];
 }
