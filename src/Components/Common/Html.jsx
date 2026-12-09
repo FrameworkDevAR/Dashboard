@@ -39,6 +39,17 @@ const Code = Styled.pre`
 
 
 /**
+ * Returns the text of a Link with the places where it can break
+ * @param {string} text
+ * @returns {string}
+ */
+function makeBreakable(text) {
+    // A <wbr> is not copied with the text, while a zero-width space is, and it breaks the
+    // Link when it is pasted in the browser
+    return Utils.makeBreakable(text).replace(/\u200B/g, "<wbr>");
+}
+
+/**
  * Replaces the given pattern only in the text that is outside of the Links and the tags
  * @param {string}   html
  * @param {RegExp}   pattern
@@ -81,15 +92,15 @@ function Html(props) {
     // Parse the Content
     if (addLinks) {
         __html = replaceOutsideTags(__html, urlPattern, (match) => {
-            const text = (breakEmail ? Utils.makeBreakable(match) : match).replace(/&/g, "&amp;");
+            const text = (breakEmail ? makeBreakable(match) : match).replace(/&/g, "&amp;");
             return `<a href="${match}" target="_blank">${text}</a>`;
         });
         __html = replaceOutsideTags(__html, pseudoUrlPattern, (match, p1, p2) => {
-            const text = breakEmail ? Utils.makeBreakable(p2) : p2;
+            const text = breakEmail ? makeBreakable(p2) : p2;
             return `${p1}<a href="http://${p2}" target="_blank">${text}</a>`;
         });
         __html = replaceOutsideTags(__html, emailAddressPattern, (match) => {
-            const text = breakEmail ? Utils.makeBreakable(match) : match;
+            const text = breakEmail ? makeBreakable(match) : match;
             return `<a href="mailto:${match}" target="_blank">${text}</a>`;
         });
     }
