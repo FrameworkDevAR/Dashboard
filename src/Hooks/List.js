@@ -29,6 +29,18 @@ function useList(slice, type = "", loadOnStart = true) {
         }
     }, [ data.loading ]);
 
+    // Deleting every item of the last page leaves it empty, so the new last page is fetched
+    React.useEffect(() => {
+        const { loading, list, total, sort } = data;
+        if (loading || !Array.isArray(list) || list.length > 0 || !total || !sort?.page || !sort?.amount) {
+            return;
+        }
+        const lastPage = Math.max(0, Math.ceil(total / sort.amount) - 1);
+        if (sort.page > lastPage) {
+            fetch({ ...sort, page : lastPage });
+        }
+    }, [ data.loading, data.list, data.total ]);
+
     // Load the data
     React.useEffect(() => {
         if (loadOnStart) {
