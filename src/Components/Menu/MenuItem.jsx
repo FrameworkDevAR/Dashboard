@@ -14,6 +14,7 @@ import Menu                 from "./Menu";
 import Icon                 from "../Common/Icon";
 import Avatar               from "../Avatar/Avatar";
 import Circle               from "../Common/Circle";
+import Badge                from "../Common/Badge";
 import Html                 from "../Common/Html";
 
 
@@ -114,6 +115,11 @@ const MenuDescription = Styled.span`
     white-space: nowrap;
 `;
 
+const MenuBadge = Styled(Badge)`
+    position: static;
+    flex-shrink: 0;
+`;
+
 const MenuShortcut = Styled.span`
     flex-shrink: 0;
     display: flex;
@@ -132,6 +138,7 @@ const MenuShortcut = Styled.span`
 function MenuItem(props) {
     const {
         className, action, icon, iconColor, avatar, circle, title, message, description, shortcut,
+        badge,
         url, href, target,
         isDisabled, isSelected, isSmall, leftSpace, noIcon, level,
         onAction, onClick, dontClose, onClose,
@@ -246,6 +253,7 @@ function MenuItem(props) {
                     {NLS.get(description)}
                 </MenuDescription>}
             </MenuContent>
+            <MenuBadge value={badge} />
             {shortcutKeys.length > 0 && <MenuShortcut>
                 {shortcutKeys.map((key) => <ShortcutKey key={key}>{key}</ShortcutKey>)}
             </MenuShortcut>}
@@ -286,6 +294,7 @@ MenuItem.propTypes = {
     message     : PropTypes.string,
     description : PropTypes.string,
     shortcut    : PropTypes.string,
+    badge       : PropTypes.oneOfType([ PropTypes.number, PropTypes.string ]),
     url         : PropTypes.string,
     href        : PropTypes.string,
     target      : PropTypes.string,
