@@ -88,6 +88,8 @@ const Amount = Styled.div.attrs(({ color, isSmall, isInline }) => ({ color, isSm
     display: flex;
     align-items: center;
     justify-content: flex-start;
+    flex-wrap: wrap;
+    column-gap: 8px;
     flex-grow: 2;
     font-size: ${(props) => props.isSmall ? "22px" : "28px"};
     font-weight: 600;
@@ -105,7 +107,9 @@ const Amount = Styled.div.attrs(({ color, isSmall, isInline }) => ({ color, isSm
 `;
 
 const Detail = Styled.span`
-    margin-left: 8px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-family: var(--google-font);
     font-size: 14px;
     font-weight: 400;
