@@ -145,11 +145,15 @@ const Unread = Styled.div`
 function ReportValue(props) {
     const {
         index, label, icon, value, detail, unread, tooltip,
-        withLinks, isSmall, isInline, amountColor, url, onClick,
+        withLinks, isSmall, isInline, amountColor, color : customColor, url, onClick,
         action, actionTooltip, onAction,
     } = props;
 
-    const { color, background } = COLORS[index % COLORS.length];
+    // A given color replaces the one of the index, with its background as the others
+    const { color, background } = customColor ? {
+        color      : customColor,
+        background : `color-mix(in srgb, ${customColor} 12%, transparent)`,
+    } : COLORS[index % COLORS.length];
 
 
     // Handle the Click
@@ -212,6 +216,7 @@ function ReportValue(props) {
  */
 ReportValue.propTypes = {
     index         : PropTypes.number.isRequired,
+    color         : PropTypes.string,
     label         : PropTypes.string.isRequired,
     icon          : PropTypes.string.isRequired,
     value         : PropTypes.oneOfType([ PropTypes.number, PropTypes.string ]).isRequired,
