@@ -13,6 +13,7 @@ const Container = Styled(HyperLink)`
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
     max-width: 280px;
     padding: 6px 14px 6px 6px;
     border: 1px solid color-mix(in srgb, var(--file-color, var(--primary-color)) 22%, transparent);
