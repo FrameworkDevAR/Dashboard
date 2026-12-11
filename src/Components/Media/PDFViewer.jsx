@@ -40,7 +40,8 @@ function PDFViewer(props) {
     const { className, source, error, currentPage, maxWidth, onLoad, onError } = props;
 
     // The Current State
-    const [ isMounted, setMounted ] = React.useState(false);
+    const [ isMounted,   setMounted   ] = React.useState(false);
+    const [ isProtected, setProtected ] = React.useState(false);
 
     // Handles the Mounted state
     React.useEffect(() => {
@@ -55,10 +56,22 @@ function PDFViewer(props) {
         }
     };
 
+    // Handles a PDF with a Password, which is shown as an Error, as react-pdf
+    // asks for it with a prompt of the browser as soon as the PDF loads
+    const handlePassword = () => {
+        setProtected(true);
+        if (onError) {
+            onError();
+        }
+    };
+
 
     // Do the Render
     if (!source) {
         return <React.Fragment />;
+    }
+    if (isProtected) {
+        return <div className={className}>{error}</div>;
     }
     return <React.Suspense fallback={<CircularLoader withSpacing />}>
         <Document
@@ -67,6 +80,7 @@ function PDFViewer(props) {
             error={error}
             onLoadSuccess={handleLoaded}
             onLoadError={onError}
+            onPassword={handlePassword}
             loading={<CircularLoader withSpacing />}
         >
             <Page
