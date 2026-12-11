@@ -15,6 +15,8 @@ const Backdrop = Styled.div`
     z-index: var(--z-input);
 `;
 
+// The last Header cuts what passes it, so it keeps a space for the focus ring of an input at
+// its bottom, which it takes back from the padding of the panel
 const Container = Styled.header.attrs(({ isConnected }) => ({ isConnected }))`
     margin-bottom: var(--main-margin);
     padding: 0 var(--main-padding) var(--main-padding);
@@ -27,8 +29,9 @@ const Container = Styled.header.attrs(({ isConnected }) => ({ isConnected }))`
     }
     & > header:last-child,
     & > header:has(+ .backdrop:last-child) {
-        height: calc(var(--header-height) - var(--main-padding) / 2);
-        padding-bottom: 0;
+        height: calc(var(--header-height) - var(--main-padding) / 2 + 4px);
+        padding-bottom: 4px;
+        margin-bottom: -4px;
     }
     & > :last-child,
     & > :has(+ .backdrop:last-child) {
