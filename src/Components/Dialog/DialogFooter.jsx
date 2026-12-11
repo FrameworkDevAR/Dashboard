@@ -2,7 +2,8 @@ import React                from "react";
 import PropTypes            from "prop-types";
 import Styled               from "styled-components";
 
-// Utils
+// Core & Utils
+import Responsive           from "../../Core/Responsive";
 import Utils                from "../../Utils/Utils";
 
 // Components
@@ -11,8 +12,11 @@ import Button               from "../Form/Button";
 
 
 
+// Constants
+const SMALL_QUERY = "(max-width: 500px)";
+
 // Styles
-const Footer = Styled.footer.attrs(({ twoRows }) => ({ twoRows }))`
+const Footer = Styled.footer`
     box-sizing: border-box;
     display: flex;
     justify-content: space-between;
@@ -25,14 +29,8 @@ const Footer = Styled.footer.attrs(({ twoRows }) => ({ twoRows }))`
         white-space: nowrap;
     }
 
-    @media (max-width: 500px) {
+    @media ${SMALL_QUERY} {
         padding: 0 16px;
-
-        ${(props) => props.twoRows && `
-            flex-wrap: wrap;
-            align-content: center;
-            padding: 8px 16px;
-        `}
     }
 `;
 
@@ -40,6 +38,7 @@ const Primary = Styled.div`
     display: flex;
     align-items: center;
     gap: 8px;
+    margin-left: auto;
 `;
 
 const Secondary = Styled.div`
@@ -47,15 +46,6 @@ const Secondary = Styled.div`
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-`;
-
-const Row = Styled.div.attrs(({ twoRows, atEnd }) => ({ twoRows, atEnd }))`
-    @media (max-width: 500px) {
-        ${(props) => props.twoRows && `
-            width: 100%;
-            justify-content: ${props.atEnd ? "flex-end" : "flex-start"};
-        `}
-    }
 `;
 
 
@@ -75,6 +65,9 @@ function DialogFooter(props) {
         isLoading, isDisabled, children,
     } = props;
 
+    // In a small screen the other buttons only show their icon, so the footer fits in one row
+    const isSmall = Responsive.useMediaQuery(SMALL_QUERY);
+
     // Handles the Submit
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -86,7 +79,7 @@ function DialogFooter(props) {
     for (const [ key, child ] of Utils.getVisibleChildren(children).entries()) {
         if (child.type === DialogAction) {
             actions.push(React.cloneElement(child, {
-                key, onAction,
+                key, onAction, onlyIcon : isSmall,
             }));
         } else {
             items.push(React.cloneElement(child, { key }));
@@ -106,9 +99,8 @@ function DialogFooter(props) {
     }
 
     // While the Dialog loads only the Cancel is shown, so nothing is done with what is not there
-    const twoRows = Boolean(secondary || tertiary);
-    return <Footer className={className} twoRows={twoRows}>
-        <Secondary as={Row} twoRows={twoRows}>
+    return <Footer className={className}>
+        <Secondary>
             {!isLoading && <>
                 {actions}
                 {items}
@@ -116,7 +108,8 @@ function DialogFooter(props) {
                     isHidden={!secondary}
                     variant={secondaryVariant}
                     icon={secondaryIcon}
-                    message={secondary}
+                    message={isSmall && secondaryIcon ? "" : secondary}
+                    tooltip={isSmall && secondaryIcon ? secondary : ""}
                     isLoading={secondaryLoading}
                     isDisabled={secondaryLoading}
                     onClick={onSecondary}
@@ -125,14 +118,15 @@ function DialogFooter(props) {
                     isHidden={!tertiary}
                     variant={tertiaryVariant}
                     icon={tertiaryIcon}
-                    message={tertiary}
+                    message={isSmall && tertiaryIcon ? "" : tertiary}
+                    tooltip={isSmall && tertiaryIcon ? tertiary : ""}
                     isLoading={tertiaryLoading}
                     isDisabled={isDisabled || tertiaryLoading}
                     onClick={onTertiary}
                 />
             </>}
         </Secondary>
-        <Primary as={Row} twoRows={twoRows} atEnd>
+        <Primary>
             <Button
                 isHidden={!primary || isLoading}
                 variant={primaryVariant}

@@ -19,7 +19,7 @@ const openDialogs = [];
 
 
 // Styles
-const Container = Styled(Backdrop).attrs(({ zIndex, hasFooter, twoRowsFooter }) => ({ zIndex, hasFooter, twoRowsFooter }))`
+const Container = Styled(Backdrop).attrs(({ zIndex, hasFooter }) => ({ zIndex, hasFooter }))`
     ${(props) => !props.hasFooter && "--dialog-footer: 0px;"}
 
     --dialog-height: calc(var(--full-height) - var(--dialog-spacing) * 2);
@@ -30,7 +30,6 @@ const Container = Styled(Backdrop).attrs(({ zIndex, hasFooter, twoRowsFooter }) 
 
     @media (max-width: 500px) {
         --dialog-spacing: var(--main-padding);
-        ${(props) => props.twoRowsFooter && "--dialog-footer: var(--dialog-footer-rows, 104px);"}
     }
 `;
 
@@ -221,14 +220,11 @@ function Dialog(props) {
     const showAside  = open && !isClosing && (!isLoading || keepAside);
     const items      = [];
     let   withFooter = Boolean(hasFooter);
-    let   twoRows    = false;
 
-    // A footer with a secondary button takes two rows on a phone, so the body leaves the space.
-    // A hidden footer takes none
+    // A hidden footer takes no space
     for (const [ key, child ] of Utils.getChildren(children).entries()) {
         if (child.type === DialogFooter && !child.props.isHidden) {
             withFooter = true;
-            twoRows    = Boolean(child.props.secondary || child.props.tertiary);
         }
         items.push(React.cloneElement(child, {
             key, isLoading, loadingMessage, isNarrow, dontClose,
@@ -259,7 +255,6 @@ function Dialog(props) {
         contentRef={contentRef}
         zIndex={zIndex}
         hasFooter={withFooter}
-        twoRowsFooter={twoRows}
         isClosing={isClosing}
         onClose={handleBackClose}
     >

@@ -16,13 +16,16 @@ import Button               from "../Form/Button";
  * @returns {React.ReactElement}
  */
 function DialogAction(props) {
-    const { action, message, onAction } = props;
-    const act = Action.get(action);
+    const { action, message, onlyIcon, onAction } = props;
+
+    const act  = Action.get(action);
+    const text = NLS.get(message || act.message);
 
     return <Button
         variant="primary"
         icon={act.icon}
-        message={NLS.get(message || act.message)}
+        message={onlyIcon && act.icon ? "" : text}
+        tooltip={onlyIcon && act.icon ? text : ""}
         onClick={() => onAction(act)}
     />;
 }
@@ -35,6 +38,7 @@ DialogAction.propTypes = {
     isHidden : PropTypes.bool,
     message  : PropTypes.oneOfType([ PropTypes.number, PropTypes.string ]),
     action   : PropTypes.string.isRequired,
+    onlyIcon : PropTypes.bool,
     onAction : PropTypes.func,
 };
 
@@ -44,6 +48,7 @@ DialogAction.propTypes = {
  */
 DialogAction.defaultProps = {
     isHidden : false,
+    onlyIcon : false,
 };
 
 export default DialogAction;
