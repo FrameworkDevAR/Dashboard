@@ -20,7 +20,7 @@ const openDialogs = [];
 
 // Styles
 const Container = Styled(Backdrop).attrs(({ zIndex, hasFooter }) => ({ zIndex, hasFooter }))`
-    ${(props) => !props.hasFooter && "--dialog-footer: 0px;"}
+    --dialog-footer: ${(props) => props.hasFooter ? "var(--dialog-footer-height, 60px)" : "0px"};
 
     --dialog-height: calc(var(--full-height) - var(--dialog-spacing) * 2);
     --dialog-body: calc(var(--dialog-height) - var(--dialog-header) - var(--dialog-footer));
