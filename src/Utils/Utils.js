@@ -655,8 +655,9 @@ function createSlug(value) {
     result = result.trim();
     // Collapse whitespace and replace by -
     result = result.replace(/\s+/g, "-");
-    // Collapse dashes
+    // Collapse dashes and remove the ones at the ends
     result = result.replace(/-+/g, "-");
+    result = result.replace(/^-|-$/g, "");
 
     return result;
 }
