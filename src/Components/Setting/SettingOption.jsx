@@ -6,10 +6,9 @@ import Setting              from "../../Hooks/Setting";
 
 // Components
 import Html                 from "../Common/Html";
-import Icon                 from "../Common/Icon";
 import InputField           from "../Form/InputField";
 import InputItem            from "../Form/InputItem";
-import CircularLoader       from "../Loader/CircularLoader";
+import SettingStatus        from "./SettingStatus";
 
 
 
@@ -49,15 +48,6 @@ const Titles = Styled.div`
     align-items: center;
     gap: 8px;
     min-height: 18px;
-`;
-
-const Saving = Styled(CircularLoader)`
-    padding: 0;
-`;
-
-const Result = Styled(Icon).attrs(({ isError }) => ({ isError }))`
-    font-size: 18px;
-    color: ${(props) => props.isError ? "var(--error-color)" : "var(--success-color)"};
 `;
 
 const Title = Styled.h4.attrs(({ isRequired }) => ({ isRequired }))`
@@ -233,18 +223,7 @@ function SettingOption(props) {
     if (isHidden) {
         return <React.Fragment />;
     }
-    const statusNode = <>
-        <Saving
-            isHidden={status !== Setting.Status.SAVING}
-            variant="primary"
-            isTiny
-        />
-        <Result
-            isHidden={status !== Setting.Status.SUCCESS && status !== Setting.Status.ERROR}
-            icon={status === Setting.Status.ERROR ? "close" : "check"}
-            isError={status === Setting.Status.ERROR}
-        />
-    </>;
+    const statusNode = <SettingStatus status={status} />;
 
     return <Container className={className} ref={containerRef}>
         <Top className="setting-top">

@@ -9,10 +9,12 @@ import MediaType            from "../../Core/MediaType";
 import Navigate             from "../../Core/Navigate";
 import NLS                  from "../../Core/NLS";
 import Utils                from "../../Utils/Utils";
+import Setting              from "../../Hooks/Setting";
 
 // Components
 import InputContent         from "../Input/InputContent";
 import EditorStyles         from "../Form/EditorStyles";
+import SettingStatus        from "../Setting/SettingStatus";
 import Icon                 from "../Common/Icon";
 import IconLink             from "../Link/IconLink";
 import Menu                 from "../Menu/Menu";
@@ -287,6 +289,13 @@ const Toolbar = Styled.div`
     z-index: 1;
 `;
 
+const Status = Styled.div`
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 6px);
+    pointer-events: none;
+`;
+
 const Line = Styled.div`
     flex: none;
     width: 1px;
@@ -388,9 +397,12 @@ function EditorInput(props) {
     const {
         inputRef, className, isFocused, isDisabled, centerImages, fixedToolbar, withLabel,
         name, value, placeholder, rows, maxRows, titles, filesUrl, variables, init,
-        toolbar, outsideLabel,
+        toolbar, actions, outsideLabel,
         onChange, onFocus, onBlur, onMedia, onUpload, onInit, onKeyUp, onKeyDown, onMouseDown,
     } = props;
+
+
+    const saving = React.useContext(Setting.SavingContext);
 
 
     // The buttons of the Toolbar that are shown
@@ -609,6 +621,46 @@ function EditorInput(props) {
     };
 
 
+    // Returns the element of the given Action where the cursor is
+    const getActionNode = (action) => {
+        const editor = editorRef.current;
+        return action.selector ? editor.dom.getParent(editor.selection.getNode(), action.selector) : null;
+    };
+
+    // Handles an Action of the App, which gets the element that is edited, if any, and answers
+    // with the html that replaces it, or that is written where the cursor was. An empty html
+    // takes the element away
+    const handleAction = (action, node) => {
+        const editor = editorRef.current;
+        if (!editor) {
+            return;
+        }
+        const bookmark = node ? null : editor.selection.getBookmark(2, true);
+        action.onClick((html) => {
+            editor.focus();
+            if (node) {
+                editor.selection.select(node);
+            } else {
+                editor.selection.moveToBookmark(bookmark);
+            }
+            touchRef.current = true;
+            if (html) {
+                editor.insertContent(html);
+            } else if (node) {
+                editor.execCommand("Delete");
+            }
+        }, node);
+    };
+
+    // Handles the Double Click, which edits the element of an Action
+    const handleDoubleClick = (e) => {
+        const action = actions.find(({ selector }) => selector && e.target.closest(selector));
+        if (action && !isDisabled) {
+            handleAction(action, e.target.closest(action.selector));
+        }
+    };
+
+
     // Inserts a File where the cursor was: an image is shown and any other one is a link with
     // its name
     const insertFile = (url, fileName, isImage, bookmark) => {
@@ -805,6 +857,7 @@ function EditorInput(props) {
             color     : getColor(editor, COLORS[0].style),
             highlight : getColor(editor, COLORS[1].style),
             size      : getSize(editor),
+            action    : actions.find((action) => getActionNode(action))?.key || "",
         });
     };
 
@@ -1031,6 +1084,10 @@ function EditorInput(props) {
     const showToolbar = !isDisabled && (fixedToolbar || isFocused || Boolean(menu));
     const liftToolbar = showToolbar && !fixedToolbar;
 
+    // The Toolbar covers the title of the Setting Option, which has the status of its save, so
+    // it is shown over the corner of the Input while the Toolbar is there
+    const saveStatus = liftToolbar && name && saving.name === name ? saving.status : "";
+
     // The Input goes up as much as the Toolbar is tall, which changes when its actions wrap
     React.useLayoutEffect(() => {
         const node = barRef.current;
@@ -1057,6 +1114,9 @@ function EditorInput(props) {
             withBorder
         >
             <EditorStyles />
+            {Boolean(saveStatus) && <Status className="editor-status">
+                <SettingStatus status={saveStatus} />
+            </Status>}
             {showToolbar && <Toolbar ref={barRef} onMouseDown={(e) => e.preventDefault()}>
                 {has("block") && blocks.length > 1 && <>
                     <Block ref={blockRef} onClick={(e) => handleMenu(e, "block")}>
@@ -1212,6 +1272,19 @@ function EditorInput(props) {
                     onClick={handleLink}
                     isSmall
                 />}
+                {actions.map((action) => <Action
+                    key={action.key}
+                    variant="black"
+                    icon={action.icon}
+                    tooltip={action.tooltip}
+                    tooltipVariant="bottom"
+                    isActive={active.action === action.key}
+                    onClick={(e) => {
+                        e.preventDefault();
+                        handleAction(action, getActionNode(action));
+                    }}
+                    isSmall
+                />)}
                 {has("clear") && <Action
                     variant="black"
                     icon="format-clear"
@@ -1340,6 +1413,7 @@ function EditorInput(props) {
                 onMouseMove={handleResizeHover}
                 onMouseLeave={handleResizeLeave}
                 onWheel={handleResizeLeave}
+                onDoubleClick={handleDoubleClick}
             >
                 <Editor
                     tinymceScriptSrc={`${Navigate.getAppUrl()}/tinymce/tinymce.min.js`}
@@ -1424,6 +1498,7 @@ EditorInput.propTypes = {
     maxRows      : PropTypes.oneOfType([ PropTypes.string, PropTypes.number ]),
     titles       : PropTypes.array,
     toolbar      : PropTypes.array,
+    actions      : PropTypes.array,
     filesUrl     : PropTypes.string,
     outsideLabel : PropTypes.bool,
     variables    : PropTypes.array,
@@ -1454,6 +1529,7 @@ EditorInput.defaultProps = {
     placeholder  : "",
     titles       : [ "h1", "h2", "h3" ],
     toolbar      : [ "block", "format", "color", "align", "list", "image", "file", "table", "link", "clear" ],
+    actions      : [],
     filesUrl     : "",
     outsideLabel : false,
     variables    : [],
