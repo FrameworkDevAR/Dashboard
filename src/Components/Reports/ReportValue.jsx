@@ -20,18 +20,31 @@ const COLORS = [
 ];
 
 // Styles
-const Container = Styled.div.attrs(({ withLinks, isSmall }) => ({ withLinks, isSmall }))`
+const Container = Styled.div.attrs(({ withLinks, isSmall, color }) => ({ withLinks, isSmall, color }))`
+    --value-color: ${(props) => props.color};
+
     position: relative;
     display: flex;
     align-items: center;
     min-width: 0;
     padding: ${(props) => props.isSmall ? "6px 10px" : "16px 24px 16px 20px"};
     gap: var(--main-gap);
+    border: 1px solid transparent;
     border-radius: var(--main-radius);
     background-color: var(--content-color);
+    transition: border-color 0.2s, box-shadow 0.2s;
 
     ${(props) => props.withLinks && `
         cursor: pointer;
+
+        &:hover {
+            border-color: color-mix(in srgb, var(--value-color) 45%, transparent);
+            box-shadow: 0 4px 14px color-mix(in srgb, var(--value-color) 14%, transparent);
+        }
+        &:hover .value-arrow {
+            opacity: 1;
+            transform: translateX(0);
+        }
     `}
 
     @media (max-width: ${Responsive.WIDTH_FOR_DETAILS}px) {
@@ -124,6 +137,15 @@ const Iconography = Styled(Icon).attrs(({ color, background, isSmall }) => ({ co
     background-color: ${(props) => props.background};
 `;
 
+const Arrow = Styled(Icon)`
+    flex-shrink: 0;
+    font-size: 18px;
+    color: var(--value-color);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 0.2s, transform 0.2s;
+`;
+
 const Unread = Styled.div`
     position: absolute;
     top: 6px;
@@ -168,6 +190,7 @@ function ReportValue(props) {
     return <Container
         withLinks={withLinks}
         isSmall={isSmall}
+        color={color}
         onClick={handleClick}
     >
         <Iconography
@@ -200,6 +223,7 @@ function ReportValue(props) {
                 {!!detail && <Detail>{detail}</Detail>}
             </Amount>
         </Content>
+        {withLinks && !action && <Arrow className="value-arrow" icon="next" />}
         {!!unread && <Unread>{unread}</Unread>}
         {!!action && <Action
             variant="black"
@@ -215,7 +239,7 @@ function ReportValue(props) {
  * @type {object} propTypes
  */
 ReportValue.propTypes = {
-    index         : PropTypes.number.isRequired,
+    index         : PropTypes.number,
     color         : PropTypes.string,
     label         : PropTypes.string.isRequired,
     icon          : PropTypes.string.isRequired,
@@ -232,6 +256,14 @@ ReportValue.propTypes = {
     action        : PropTypes.string,
     actionTooltip : PropTypes.string,
     onAction      : PropTypes.func,
+};
+
+/**
+ * The Default Properties
+ * @type {object} defaultProps
+ */
+ReportValue.defaultProps = {
+    index : 0,
 };
 
 export default ReportValue;
