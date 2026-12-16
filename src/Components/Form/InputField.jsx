@@ -406,6 +406,7 @@ InputField.propTypes = {
     codeLength        : PropTypes.oneOfType([ PropTypes.string, PropTypes.number ]),
     defaultText       : PropTypes.string,
     emptyText         : PropTypes.string,
+    amountText        : PropTypes.string,
     noneText          : PropTypes.string,
     noneValue         : PropTypes.oneOfType([ PropTypes.string, PropTypes.number ]),
     withCustom        : PropTypes.bool,

@@ -136,7 +136,7 @@ function getMode(value) {
 function DateInput(props) {
     const {
         inputRef, className, icon, isFocused, isDisabled, isSmall, withBorder, withLabel,
-        id, name, value, placeholder, withRelative, children,
+        id, name, value, placeholder, prefixText, withRelative, children,
         onChange, onInput, onClear, onFocus, onBlur, onKeyDown, onKeyUp,
     } = props;
 
@@ -245,6 +245,7 @@ function DateInput(props) {
         inputRef={inputRef}
         className={className}
         icon={icon}
+        prefixText={prefixText}
         isFocused={isFocused}
         isDisabled={isDisabled}
         isSmall={isSmall}
@@ -349,6 +350,7 @@ DateInput.propTypes = {
     name         : PropTypes.string,
     value        : PropTypes.oneOfType([ PropTypes.string, PropTypes.number ]),
     placeholder  : PropTypes.string,
+    prefixText   : PropTypes.string,
     withRelative : PropTypes.bool,
     children     : PropTypes.any,
     onChange     : PropTypes.func.isRequired,

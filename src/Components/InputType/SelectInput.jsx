@@ -90,7 +90,7 @@ function SelectInput(props) {
         inputRef, className, icon, postIcon, prefixText, suffixText, strongPrefix,
         isFocused, isDisabled, isLoading, isSmall, withBorder, withLabel,
         id, name, placeholder, value, allowMultiple, withColors, withAvatars,
-        defaultText, emptyText, noneText, noneValue,
+        defaultText, emptyText, amountText, noneText, noneValue,
         withCustom, customFirst, customText, customKey,
         options, extraOptions, descriptions, showDescription, inlineDescription,
         createOption, onCreate, customOption, onCustom, minWidth, minHeight,
@@ -277,6 +277,9 @@ function SelectInput(props) {
             if (!valueList.length && defaultText) {
                 return [ NLS.get(defaultText), "", "", true ];
             }
+            if (valueList.length > 1 && amountText) {
+                return [ NLS.format(amountText, valueList.length), "", "", false ];
+            }
             return [ valueList.join(", "), "", "", false ];
         }
 
@@ -292,7 +295,7 @@ function SelectInput(props) {
             }
         }
         return [ NLS.get(value), NLS.get(desc), itemIcon, false ];
-    }, [ valueKey, JSON.stringify(optionList), allowMultiple, defaultText, emptyText ]);
+    }, [ valueKey, JSON.stringify(optionList), allowMultiple, defaultText, emptyText, amountText ]);
 
 
     // Clear the Timer
@@ -523,6 +526,8 @@ function SelectInput(props) {
     const current = allowMultiple ? null : optionList.find((item) => !item.isTitle && String(item.value) === valueKey);
 
     // More Variables
+    // With an amount the selection stays as the placeholder, so the input keeps its size when opened
+    const inputHolder    = allowMultiple && amountText ? optionValue : placeholder;
     const showDisabled   = Boolean(isDisabled || isLoading || (emptyText && optionList.length === 0));
     const hasDescription = Boolean(showDescription && optionDesc);
     const isOnlyOption   = Boolean(filteredOptions.length === 1);
@@ -564,7 +569,7 @@ function SelectInput(props) {
                 type="text"
                 name={name}
                 value={showOptions ? filter : optionValue}
-                placeholder={placeholder}
+                placeholder={inputHolder}
                 isDisabled={showDisabled}
                 isPlaceholder={isPlaceholder && !showOptions}
                 onInput={handleInput}
@@ -656,6 +661,7 @@ SelectInput.propTypes = {
     inlineDescription : PropTypes.bool,
     defaultText       : PropTypes.string,
     emptyText         : PropTypes.string,
+    amountText        : PropTypes.string,
     noneText          : PropTypes.string,
     noneValue         : PropTypes.oneOfType([ PropTypes.string, PropTypes.number ]),
     withCustom        : PropTypes.bool,
@@ -689,6 +695,7 @@ SelectInput.defaultProps = {
     withLabel   : true,
     placeholder : "",
     emptyText   : "",
+    amountText  : "",
     noneText    : "",
     noneValue   : "",
     withCustom  : false,
