@@ -59,6 +59,7 @@ const INDENTS = [
 ];
 const IMAGE_SRC   = /(<img[^>]*?\ssrc=["'])([^"']+)/gi;
 const IMAGE_FILE  = /\.(png|jpe?g|gif|bmp|webp|svg)$/i;
+const BLOB_IMAGE  = /<img[^>]*?\ssrc=["']blob:([^/"']+\/\/[^/"']+)[^>]*>/gi;
 const FORMATS     = [
     { key : "bold",      icon : "bold",      tooltip : "GENERAL_FORMAT_BOLD",      command : "Bold"      },
     { key : "italic",    icon : "italic",    tooltip : "GENERAL_FORMAT_ITALIC",    command : "Italic"    },
@@ -419,6 +420,7 @@ function EditorInput(props) {
     const alignRef  = React.useRef(null);
     const sizeRef   = React.useRef(null);
     const fileRef   = React.useRef(null);
+    const imageRef  = React.useRef(null);
     const uploadRef = React.useRef(null);
     const barRef    = React.useRef(null);
     const varRef    = React.useRef(null);
@@ -700,8 +702,9 @@ function EditorInput(props) {
     };
 
     // Handles the Upload Open, which picks the files to upload keeping where the cursor was
-    const handleUploadOpen = () => {
+    const handleUploadOpen = (onlyImages = false) => {
         setMenu("");
+        uploadRef.current.accept = onlyImages ? "image/*" : "";
         uploadRef.current.click();
     };
 
@@ -718,6 +721,32 @@ function EditorInput(props) {
             insertFile(url, fileName, isImage, bookmark);
             bookmark = null;
         });
+    };
+
+    // Handles the Paste of files, which are uploaded like the picked ones, as the editor would
+    // keep the image in the text, and an image copied from another site can not even be read
+    const handlePaste = (e) => {
+        const editor = editorRef.current;
+        const files  = Array.from(e.clipboardData?.files || []);
+        if (!onUpload || !editor || !files.length) {
+            return;
+        }
+        e.preventDefault();
+        let bookmark = editor.selection.getBookmark(2, true);
+        onUpload(files, (url, fileName, isImage) => {
+            insertFile(url, fileName, isImage, bookmark);
+            bookmark = null;
+        });
+    };
+    const pasteRef = React.useRef(null);
+    pasteRef.current = handlePaste;
+
+    // Handles the Paste of the images copied from another site without their file, which point to
+    // a blob that only that site can read, so they are removed instead of showing as broken
+    const handlePasteImages = (e) => {
+        e.content = e.content.replace(BLOB_IMAGE, (match, origin) => (
+            origin === window.location.origin ? match : ""
+        ));
     };
 
 
@@ -1076,7 +1105,7 @@ function EditorInput(props) {
     const minHeight = (Number(rows) || 3) * LINE_HEIGHT;
     const maxHeight = maxRows ? Number(maxRows) * LINE_HEIGHT + 16 : 0;
 
-    const hasImages = has("image") && Boolean(onMedia);
+    const hasImages = has("image") && Boolean(onMedia || onUpload);
     const hasFiles  = has("file") && Boolean(onMedia || onUpload);
 
     // The Input grows up while the text is written, showing the Toolbar over what is above it,
@@ -1212,13 +1241,18 @@ function EditorInput(props) {
                 />}
                 {(has("list") || has("check")) && <Line />}
                 {hasImages && <Action
+                    passedRef={imageRef}
                     variant="black"
                     icon="image"
                     tooltip="GENERAL_FORMAT_IMAGE"
                     tooltipVariant="bottom"
                     onClick={(e) => {
                         e.preventDefault();
-                        handleMedia(MediaType.IMAGE);
+                        if (onUpload) {
+                            handleMenu(e, "image");
+                        } else {
+                            handleMedia(MediaType.IMAGE);
+                        }
                     }}
                     isSmall
                 />}
@@ -1373,6 +1407,23 @@ function EditorInput(props) {
                     />)}
                 </Menu>
                 <Menu
+                    open={menu === "image"}
+                    targetRef={imageRef}
+                    direction="bottom right"
+                    onClose={handleMenuClose}
+                    gap={4}
+                >
+                    <MenuItem
+                        message="GENERAL_IMAGE_NEW"
+                        onClick={() => handleUploadOpen(true)}
+                    />
+                    <MenuItem
+                        isHidden={!onMedia}
+                        message="GENERAL_IMAGE_EXISTING"
+                        onClick={() => handleMedia(MediaType.IMAGE)}
+                    />
+                </Menu>
+                <Menu
                     open={menu === "file"}
                     targetRef={fileRef}
                     direction="bottom right"
@@ -1381,7 +1432,7 @@ function EditorInput(props) {
                 >
                     <MenuItem
                         message="GENERAL_FILE_NEW"
-                        onClick={handleUploadOpen}
+                        onClick={() => handleUploadOpen()}
                     />
                     <MenuItem
                         isHidden={!onMedia}
@@ -1440,6 +1491,12 @@ function EditorInput(props) {
                         contextmenu         : "table",
                         object_resizing     : false,
                         ...(has("line") ? { text_patterns : TEXT_PATTERNS } : {}),
+
+                        // The Paste is handled before the one of the editor, so it can take the files
+                        setup               : (editor) => {
+                            editor.on("paste", (e) => pasteRef.current(e));
+                            editor.on("PastePreProcess", handlePasteImages);
+                        },
 
                         // The actions are the ones of the toolbar below, as the ones of the editor
                         // float over the text and move by their own when the content is scrolled
