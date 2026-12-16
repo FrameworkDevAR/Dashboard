@@ -35,7 +35,7 @@ const Container = Styled.div.attrs(({ withLinks, isSmall }) => ({ withLinks, isS
     `}
 
     @media (max-width: ${Responsive.WIDTH_FOR_DETAILS}px) {
-        padding: 16px;
+        padding: ${(props) => props.isSmall ? "6px 10px" : "16px"};
     }
 `;
 
