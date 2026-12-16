@@ -11,6 +11,7 @@ import Utils                from "../../Utils/Utils";
 import NavigationTitle      from "./NavigationTitle";
 import NavigationBody       from "./NavigationBody";
 import TopTitle             from "../Core/TopTitle";
+import MenuClose            from "../Core/MenuClose";
 import MenuLink             from "../Link/MenuLink";
 import ScrollFade           from "../Common/ScrollFade";
 
@@ -52,7 +53,7 @@ const Content = Styled.nav`
         left: var(--sidebar-width);
         height: var(--full-height);
         max-height: none;
-        max-width: calc(100vw - var(--sidebar-width));
+        max-width: calc(100vw - var(--sidebar-width) - var(--menu-space, 28px));
         z-index: var(--z-navigation);
     }
 `;
@@ -184,6 +185,8 @@ function Navigation(props) {
                         isButton
                     />
                 </Footer>}
+
+                {isForMenu && <MenuClose />}
             </Content>
         </Container>
     </>;

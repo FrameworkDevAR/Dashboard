@@ -23,6 +23,7 @@ const Container = Styled.nav.attrs(({ expandMobile }) => ({ expandMobile }))`
 
     --bar-icon-size: var(--sidebar-icon-size, 32px);
     --bar-icon-font: var(--sidebar-icon-font, 16px);
+    --bar-icon-gap: var(--sidebar-icon-gap, 6px);
     --bar-icon-color: var(--sidebar-icon-color);
     --bar-icon-background: var(--sidebar-icon-background);
     --bar-icon-sel-color: var(--sidebar-icon-sel-color);
@@ -51,6 +52,7 @@ const Container = Styled.nav.attrs(({ expandMobile }) => ({ expandMobile }))`
 
         @media (max-width: ${Responsive.WIDTH_FOR_MENU}px) {
             & > div {
+                width: 100%;
                 align-items: flex-start;
             }
             h2 {
@@ -80,7 +82,7 @@ const Div = Styled.div`
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: var(--sidebar-gap, 8px);
 `;
 
 const Name = Styled.div`

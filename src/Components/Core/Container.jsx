@@ -8,6 +8,7 @@ import Utils                from "../../Utils/Utils";
 
 // Components
 import Backdrop             from "../Common/Backdrop";
+import MenuClose            from "./MenuClose";
 
 // Styled
 import Styled, {
@@ -15,6 +16,9 @@ import Styled, {
 } from "styled-components";
 
 
+
+// Constants
+const SWIPE_DISTANCE = 60;
 
 // Animations
 const menuOpen = keyframes`
@@ -43,6 +47,10 @@ const detailsClose = keyframes`
 const MainContainer = Styled.div.attrs(({ withTopBar, showingMenu, openingMenu, closingMenu, showingDetails, openingDetails, closingDetails }) => ({ withTopBar, showingMenu, openingMenu, closingMenu, showingDetails, openingDetails, closingDetails }))`
     height: var(--full-height);
     width: 100vw;
+
+    &:has(.navigation) .menu-close-side {
+        display: none;
+    }
 
     ${(props) => props.withTopBar ? `
         --main-height: calc(var(--full-height) - var(--topbar-height) - var(--main-margin));
@@ -115,6 +123,7 @@ function Container(props) {
     // The References
     const detailsTimer = React.useRef(null);
     const menuTimer    = React.useRef(null);
+    const touchRef     = React.useRef(null);
 
     // The Current State
     const [ showingMenu,    setShowingMenu    ] = React.useState(false);
@@ -192,6 +201,31 @@ function Container(props) {
     };
 
 
+    // Handles the Touch Start, which keeps where a swipe of the Menu starts
+    const handleTouchStart = (e) => {
+        if (!showingMenu || e.touches.length !== 1) {
+            touchRef.current = null;
+            return;
+        }
+        touchRef.current = { x : e.touches[0].clientX, y : e.touches[0].clientY };
+    };
+
+    // Handles the Touch End, which closes the Menu when it is swiped to the left
+    const handleTouchEnd = (e) => {
+        const start = touchRef.current;
+        touchRef.current = null;
+        if (!start || !showingMenu) {
+            return;
+        }
+        const touch  = e.changedTouches[0];
+        const moveX  = touch.clientX - start.x;
+        const moveY  = touch.clientY - start.y;
+        if (moveX < -SWIPE_DISTANCE && Math.abs(moveX) > Math.abs(moveY)) {
+            closeMenu();
+        }
+    };
+
+
     // Open or Close the Menu
     React.useEffect(() => {
         if (showMenu) {
@@ -230,6 +264,8 @@ function Container(props) {
         showingDetails={showingDetails}
         openingDetails={openingDetails}
         closingDetails={closingDetails}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
     >
         {items}
 
@@ -241,6 +277,7 @@ function Container(props) {
             open={showingMenu}
             onClick={handleClose}
         />
+        {showingMenu && <MenuClose inSideBar />}
     </MainContainer>;
 }
 

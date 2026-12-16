@@ -60,7 +60,7 @@ const Container = Styled.div.attrs(({ hideMobile, hasContent, isSelected }) => (
 
 const Span = Styled.span`
     font-size: 13px;
-    margin-left: 6px;
+    margin-left: var(--bar-icon-gap, 6px);
 `;
 
 const Ring = Styled.svg`
