@@ -9,6 +9,7 @@ import NLS                  from "../../Core/NLS";
 import MenuLink             from "../Link/MenuLink";
 import IconLink             from "../Link/IconLink";
 import Icon                 from "../Common/Icon";
+import CircularLoader       from "../Loader/CircularLoader";
 
 
 
@@ -101,6 +102,11 @@ const Text = Styled.p.attrs(({ isStrong }) => ({ isStrong }))`
     `}
 `;
 
+const Loader = Styled(CircularLoader)`
+    flex-shrink: 0;
+    margin: -2px 0 -2px 4px;
+`;
+
 const InputClear = Styled(IconLink).attrs(({ smallInput, withLabel }) => ({ smallInput, withLabel }))`
     margin-right: calc(2px - var(--input-horiz-padding));
 
@@ -136,7 +142,7 @@ const InputButton = Styled(MenuLink).attrs(({ withLabel }) => ({ withLabel }))`
 function InputContent(props) {
     const {
         passedRef, inputRef, className,
-        isFocused, isDisabled, isSmall,
+        isFocused, isDisabled, isLoading, isSmall,
         withBorder, dashedBorder,
         withPadding, withLabel, withClick,
         onClick, onClear, showButton, onButton, buttonMessage,
@@ -200,7 +206,8 @@ function InputContent(props) {
             withLabel={withLabel}
         />}
 
-        {hasClear && <InputClear
+        {isLoading && <Loader variant="primary" isTiny />}
+        {hasClear && !isLoading && <InputClear
             className="input-clear"
             variant="black"
             icon="close"
@@ -230,6 +237,7 @@ InputContent.propTypes = {
     className     : PropTypes.string,
     isFocused     : PropTypes.bool,
     isDisabled    : PropTypes.bool,
+    isLoading     : PropTypes.bool,
     isSmall       : PropTypes.bool,
     withBorder    : PropTypes.bool,
     dashedBorder  : PropTypes.bool,

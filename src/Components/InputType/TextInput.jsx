@@ -48,7 +48,7 @@ const Text = Styled.p.attrs(({ atMaxLength, hasButtons }) => ({ atMaxLength, has
 function TextInput(props) {
     const {
         inputRef, className, icon, postIcon, postIconColor, postTooltip, prefixText, suffixText, strongPrefix,
-        isFocused, isDisabled, isSmall, isMasked, withBorder, withLabel, withInsideCnt,
+        isFocused, isDisabled, isLoading, isSmall, isMasked, withBorder, withLabel, withInsideCnt,
         id, type, name, value, minValue, maxValue,
         placeholder, autoComplete, spellCheck,
         generateCode, codeLength, codeSets,
@@ -243,6 +243,7 @@ function TextInput(props) {
         suffixText={suffixText}
         isFocused={isFocused}
         isDisabled={isDisabled}
+        isLoading={isLoading}
         isSmall={isSmall}
         onClick={handleClick}
         onClear={onClear}
@@ -329,6 +330,7 @@ TextInput.propTypes = {
     suffixText    : PropTypes.string,
     isFocused     : PropTypes.bool,
     isDisabled    : PropTypes.bool,
+    isLoading     : PropTypes.bool,
     isSmall       : PropTypes.bool,
     isMasked      : PropTypes.bool,
     withBorder    : PropTypes.bool,

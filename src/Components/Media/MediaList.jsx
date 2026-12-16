@@ -11,6 +11,7 @@ import useMediaDrag         from "../../Hooks/MediaDrag";
 import NoneAvailable        from "../Common/NoneAvailable";
 import CircularLoader       from "../Loader/CircularLoader";
 import Breadcrumb           from "../Header/Breadcrumb";
+import InputField           from "../Form/InputField";
 import MediaGrid            from "../Media/MediaGrid";
 import MediaTable           from "../Media/MediaTable";
 import TabList              from "../Tab/TabList";
@@ -29,7 +30,7 @@ const ADDED_TIME  = 1500;
 const TWO_ROWS    = 148 * 2 + 12 + 4 * 2;
 
 // Styles
-const Container = Styled.div.attrs(({ inDialog, isCentered }) => ({ inDialog, isCentered }))`
+const Container = Styled.div.attrs(({ inDialog, isCentered, isGrown }) => ({ inDialog, isCentered, isGrown }))`
     display: flex;
     flex-direction: column;
     gap: ${GAP_SPACE}px;
@@ -42,11 +43,19 @@ const Container = Styled.div.attrs(({ inDialog, isCentered }) => ({ inDialog, is
         --media-height: calc(var(--main-height) - var(--main-padding) - var(--header-height) - 2px);
     `}
 
+    ${(props) => props.isGrown && "flex-grow: 1;"}
     ${(props) => props.isCentered && `
         flex-grow: 1;
         justify-content: center;
         align-items: center;
     `}
+`;
+
+const Middle = Styled.div`
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 `;
 
 const Crumb = Styled(Breadcrumb)`
@@ -57,6 +66,11 @@ const Toolbar = Styled.div`
     display: flex;
     align-items: center;
     gap: 12px;
+`;
+
+const Search = Styled(InputField)`
+    width: 220px;
+    flex-shrink: 0;
 `;
 
 
@@ -70,20 +84,21 @@ function MediaList(props) {
     const {
         className, isLoading, onAction, onDrop,
         canEdit, canSelect, canDrag, inDialog, withSpace, withTip,
-        selectedPath, selectedPaths, items, path, none,
-        sort, onSort, total, hasMore, isLoadingMore, onMore,
+        selectedPath, selectedPaths, items, path, none, noneSearch,
+        sort, onSort, search, onSearch, total, hasMore, isLoadingMore, onMore,
     } = props;
 
 
     // The References
     const containerRef = React.useRef(null);
-    const knownRef     = React.useRef({ path : null, paths : [] });
+    const knownRef     = React.useRef({ path : null, search : "", paths : [] });
     const loadingRef   = React.useRef(isLoading);
     const scrolledRef  = React.useRef(null);
 
     // The Current State
     const [ openElem,   setOpenElem   ] = React.useState(null);
     const [ isOpening,  setOpening    ] = React.useState(false);
+    const [ isFinding,  setFinding    ] = React.useState(false);
     const [ addedPaths, setAddedPaths ] = React.useState([]);
     const [ view,     setView     ] = React.useState(localStorage.getItem("dashboard-media-view") || "grid");
     const [ ownSort,  setOwnSort  ] = React.useState(localStorage.getItem("dashboard-media-sort") || "name");
@@ -108,9 +123,13 @@ function MediaList(props) {
 
     // Variables
     // A Directory that is being opened shows the loader instead of the one it leaves
-    const showLoader = Boolean(isLoading && (!items.length || isOpening));
-    const showNone   = Boolean(!isLoading && !items.length);
-    const showItems  = Boolean(items.length && !showLoader);
+    // While searching the Toolbar stays, so the search keeps its focus with no results, and
+    // the search shows that it is loading instead of the list
+    const isSearching = Boolean(search) || isFinding;
+    const showLoader  = Boolean(isLoading && !isFinding && (!items.length || isOpening));
+    const showNone    = Boolean(!isLoading && !items.length);
+    const showItems   = Boolean(items.length && !showLoader);
+    const showToolbar = showItems || isSearching;
     const amount     = total ?? items.filter((elem) => !elem.isBack).length;
     const isGrid     = view === "grid";
 
@@ -141,6 +160,12 @@ function MediaList(props) {
         if (onAction) {
             onAction(action, elem, e, sortedItems);
         }
+    };
+
+    // Handles the Search, which shows its loader from the first key until the Items arrive
+    const handleSearch = (name, value) => {
+        setFinding(true);
+        onSearch(value);
     };
 
     // Handles the View, which is remembered
@@ -197,24 +222,27 @@ function MediaList(props) {
         if (wasLoading && !isLoading) {
             setOpenElem(null);
             setOpening(false);
+            setFinding(false);
             resetDrag();
         }
     }, [ isLoading ]);
 
-    // Marks the Items added to the Directory since it was loaded, to animate them
+    // Marks the Items added to the Directory since it was loaded, to animate them. The ones
+    // that a search shows were not added, so a new search starts again
     React.useEffect(() => {
         if (isLoading) {
             return;
         }
-        const paths = items.map((elem) => elem.path);
-        const known = knownRef.current;
-        if (known.path === path) {
+        const paths     = items.map((elem) => elem.path);
+        const known     = knownRef.current;
+        const newSearch = search || "";
+        if (known.path === path && known.search === newSearch) {
             const added = paths.filter((elemPath) => !known.paths.includes(elemPath));
             if (added.length) {
                 setAddedPaths(added);
             }
         }
-        knownRef.current = { path, paths };
+        knownRef.current = { path, search : newSearch, paths };
     }, [ isLoading, items ]);
 
     // Removes the mark once the animation ends
@@ -268,35 +296,49 @@ function MediaList(props) {
         ref={containerRef}
         className={className}
         inDialog={inDialog}
-        isCentered={showLoader || showNone}
+        isCentered={(showLoader || showNone) && !isSearching}
+        isGrown={showNone && isSearching}
     >
-        {showLoader && <CircularLoader />}
-        {showNone   && (none || <NoneAvailable message="MEDIA_NONE_AVAILABLE" />)}
-        {showItems  && <>
-            <Toolbar>
-                <Crumb
-                    route={path}
-                    amount={NLS.pluralize("MEDIA_AMOUNT", amount)}
-                    onClick={handleBreadcrumb}
+        {showToolbar && <Toolbar>
+            <Crumb
+                route={path}
+                amount={NLS.pluralize("MEDIA_AMOUNT", amount)}
+                onClick={handleBreadcrumb}
+            />
+            {isLoadingMore && <CircularLoader variant="primary" isTiny />}
+            {!!onSearch && <Search
+                name="search"
+                icon="search"
+                placeholder="GENERAL_SEARCH"
+                value={search}
+                onChange={handleSearch}
+                isLoading={isFinding}
+                hasClear
+                isSmall
+            />}
+            <TabList selected={currentSort} onClick={handleSort}>
+                <TabItem
+                    icon="sort-alpha"
+                    value="name"
+                    tooltip="MEDIA_SORT_NAME"
+                    tooltipWidth={140}
                 />
-                {isLoadingMore && <CircularLoader variant="primary" isTiny />}
-                <TabList selected={currentSort} onClick={handleSort}>
-                    <TabItem
-                        icon="sort-alpha"
-                        value="name"
-                        tooltip="MEDIA_SORT_NAME"
-                        tooltipWidth={140}
-                    />
-                    <TabItem
-                        icon="time"
-                        value="time"
-                        tooltip="MEDIA_SORT_TIME"
-                        tooltipWidth={140}
-                    />
-                </TabList>
-                <ViewTabs view={view} onView={handleView} />
-            </Toolbar>
+                <TabItem
+                    icon="time"
+                    value="time"
+                    tooltip="MEDIA_SORT_TIME"
+                    tooltipWidth={140}
+                />
+            </TabList>
+            <ViewTabs view={view} onView={handleView} />
+        </Toolbar>}
 
+        {showLoader && <CircularLoader />}
+        {showNone && isSearching && <Middle>
+            {noneSearch || <NoneAvailable message="GENERAL_NONE_RESULTS" />}
+        </Middle>}
+        {showNone && !isSearching && (none || <NoneAvailable message="MEDIA_NONE_AVAILABLE" />)}
+        {showItems && <>
             {isGrid ? <MediaGrid
                 items={sortedItems}
                 inDialog={inDialog}
@@ -352,8 +394,11 @@ MediaList.propTypes = {
     items         : PropTypes.array,
     path          : PropTypes.string,
     none          : PropTypes.any,
+    noneSearch    : PropTypes.any,
     sort          : PropTypes.string,
     onSort        : PropTypes.func,
+    search        : PropTypes.string,
+    onSearch      : PropTypes.func,
     total         : PropTypes.number,
     hasMore       : PropTypes.bool,
     isLoadingMore : PropTypes.bool,
