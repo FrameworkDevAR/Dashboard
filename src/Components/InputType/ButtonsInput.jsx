@@ -94,6 +94,20 @@ const Item = Styled.div.attrs(({ withTexts, isDisabled, isSelected, color }) => 
     `}
 `;
 
+const Texts = Styled.span`
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    line-height: 1.2;
+`;
+
+const Description = Styled.span`
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--font-lighter);
+`;
+
 const Iconography = Styled(Icon).attrs(({ isSelected }) => ({ isSelected }))`
     flex-shrink: 0;
     color: var(--font-color);
@@ -107,7 +121,7 @@ const Iconography = Styled(Icon).attrs(({ isSelected }) => ({ isSelected }))`
  * @returns {React.ReactElement}
  */
 function ButtonsItem(props) {
-    const { icon, message, color, isSelected, isDisabled, withTexts, onClick } = props;
+    const { icon, message, description, color, isSelected, isDisabled, withTexts, onClick } = props;
 
     const elementRef = React.useRef(null);
 
@@ -140,7 +154,11 @@ function ButtonsItem(props) {
             size="18"
             isSelected={isSelected}
         />}
-        {withTexts && NLS.get(message)}
+        {withTexts && !description && NLS.get(message)}
+        {withTexts && !!description && <Texts>
+            {NLS.get(message)}
+            <Description>{NLS.get(description)}</Description>
+        </Texts>}
     </Item>;
 }
 
@@ -149,13 +167,14 @@ function ButtonsItem(props) {
  * @type {object} propTypes
  */
 ButtonsItem.propTypes = {
-    icon       : PropTypes.string,
-    message    : PropTypes.string.isRequired,
-    color      : PropTypes.string,
-    isSelected : PropTypes.bool.isRequired,
-    isDisabled : PropTypes.bool,
-    withTexts  : PropTypes.bool,
-    onClick    : PropTypes.func.isRequired,
+    icon        : PropTypes.string,
+    message     : PropTypes.string.isRequired,
+    description : PropTypes.string,
+    color       : PropTypes.string,
+    isSelected  : PropTypes.bool.isRequired,
+    isDisabled  : PropTypes.bool,
+    withTexts   : PropTypes.bool,
+    onClick     : PropTypes.func.isRequired,
 };
 
 
@@ -241,10 +260,11 @@ function ButtonsInput(props) {
                 color={selected?.color}
                 isAnimated={isAnimated}
             />
-            {items.map(({ key, value, icon, color }) => <ButtonsItem
+            {items.map(({ key, value, description, icon, color }) => <ButtonsItem
                 key={key}
                 icon={icon || (withTexts ? "" : String(key).toLowerCase())}
                 message={value}
+                description={description}
                 color={color}
                 isSelected={val === String(key)}
                 isDisabled={isDisabled}
