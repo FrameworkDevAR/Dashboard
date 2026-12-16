@@ -441,10 +441,10 @@ function Board(props) {
         const columns = columnIDs.map((columnID) => {
             return collapsed.includes(columnID) ? COLLAPSED_SIZE : columnWidth;
         });
-        // The Filler takes the space the Columns leave. One that is kept goes after them
-        // as one more Column, and it is reached by scrolling when there is no space left
+        // The Filler takes the space the Columns leave. One that is kept is at least as wide
+        // as a Column, and it is reached by scrolling when there is no space left
         if (hasFiller) {
-            columns.push(keepFiller ? columnWidth : "minmax(0, 1fr)");
+            columns.push(keepFiller ? `minmax(${columnWidth}, 1fr)` : "minmax(0, 1fr)");
         }
         return columns.join(" ");
     }, [ columnKey, collapsed.length, hasFiller, columnWidth, keepFiller ]);
