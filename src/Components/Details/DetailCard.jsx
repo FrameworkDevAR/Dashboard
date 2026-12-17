@@ -11,14 +11,14 @@ import Icon                 from "../Common/Icon";
 
 
 // Styles
-const Container = Styled.div.attrs(({ isSelected, isDimmed, withError, canDrag, isClickable }) => ({ isSelected, isDimmed, withError, canDrag, isClickable }))`
+const Container = Styled.div.attrs(({ isSelected, isDimmed, canDrag, isClickable }) => ({ isSelected, isDimmed, canDrag, isClickable }))`
     box-sizing: border-box;
     display: flex;
     align-items: center;
     gap: 10px;
     min-width: 0;
-    height: 36px;
-    padding: 0 10px;
+    min-height: 36px;
+    padding: 6px 10px;
     color: var(--black-color);
     font-size: var(--setting-description-size);
     font-weight: 500;
@@ -53,12 +53,6 @@ const Container = Styled.div.attrs(({ isSelected, isDimmed, withError, canDrag, 
         box-shadow: rgba(17, 24, 32, 0.13) 0 2px 6px -1px;
     `}
 
-    ${(props) => props.withError && `
-        height: auto;
-        min-height: 36px;
-        padding-top: 6px;
-        padding-bottom: 6px;
-    `}
 `;
 
 const Grip = Styled(Icon)`
@@ -140,7 +134,6 @@ function DetailCard(props) {
         className={`details-card ${className}`}
         isSelected={isSelected}
         isDimmed={isDimmed}
-        withError={!!error}
         canDrag={canDrag}
         isClickable={Boolean(onClick || onMouseDown)}
         onClick={onClick}
