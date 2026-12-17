@@ -5,6 +5,7 @@ import Styled               from "styled-components";
 // Core & Utils
 import Responsive           from "../../Core/Responsive";
 import Utils                from "../../Utils/Utils";
+import useDrag              from "../../Hooks/Drag";
 
 
 
@@ -52,16 +53,65 @@ function TableBody(props) {
         notFixed, isEditable, hasChecks,
         hasActions, hasPaging, hasFooter,
         handleRowClick, handleRowDoubleClick, handleMenuOpen, columns,
-        checked, setChecked, children,
+        checked, setChecked, hasReorder, onReorder, children,
     } = props;
+
+    // The References
+    const droppedRef = React.useRef(false);
+
+    // The Current State, with the order of the Rows after a drop, until the new list comes
+    const [ order, setOrder ] = React.useState([]);
+
+
+    // Handles the Row Grab
+    const handleGrab = (e, elemID) => {
+        const node = e.currentTarget.closest("tr");
+        pick(e, node, node.parentElement, elemID, elemIDs.indexOf(elemID));
+    };
+
+    // Handles the Drop. The mouse up also clicks the Row, which would open it
+    const handleDrop = (elemID, newOrder) => {
+        droppedRef.current = true;
+        window.setTimeout(() => {
+            droppedRef.current = false;
+        });
+
+        if (orderChanged()) {
+            const newIDs = [ ...elemIDs ];
+            swap(newIDs);
+            setOrder(newIDs);
+            onReorder(elemID, newOrder);
+        }
+    };
+
+    // Handles the Row Click
+    const handleClick = (elemID, e) => {
+        if (!droppedRef.current) {
+            handleRowClick(elemID, e);
+        }
+    };
+
+    // The Drag
+    const { pick, orderChanged, swap } = useDrag(handleDrop);
 
 
     // Clone the Children
     const items = Utils.cloneChildren(children, () => ({
         hasChecks, hasActions, isEditable,
-        columns, checked, setChecked,
-        handleRowClick, handleRowDoubleClick, handleMenuOpen,
+        columns, checked, setChecked, hasReorder,
+        handleRowClick : hasReorder ? handleClick : handleRowClick,
+        handleRowDoubleClick, handleMenuOpen,
+        handleGrab     : hasReorder ? handleGrab : null,
     }));
+    if (order.length) {
+        items.sort((a, b) => order.indexOf(a.props.elemID) - order.indexOf(b.props.elemID));
+    }
+    const elemIDs = items.map((item) => item.props.elemID);
+
+    // A new list has the order that was saved, or the old one if it failed
+    React.useEffect(() => {
+        setOrder([]);
+    }, [ children ]);
 
 
     // Do the Render
@@ -90,6 +140,8 @@ TableBody.propTypes = {
     columns              : PropTypes.array,
     checked              : PropTypes.array,
     setChecked           : PropTypes.func,
+    hasReorder           : PropTypes.bool,
+    onReorder            : PropTypes.func,
     children             : PropTypes.node,
 };
 

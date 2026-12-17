@@ -55,7 +55,7 @@ const EditCell = Styled.th`
 function TableHead(props) {
     const {
         hasChecks, hasCheckAll, isCheckedAll, isCheckedSome, handleCheckAll,
-        hasActions, isEditable, setShowEdit, handleColWidth,
+        hasActions, isEditable, setShowEdit, handleColWidth, hasReorder,
         hasSorting, sort, fetch, handleSort, sortField, columns, children,
     } = props;
 
@@ -76,6 +76,7 @@ function TableHead(props) {
             hasChecks={hasChecks}
             hasActions={hasActions}
             isEditable={isEditable}
+            hasReorder={hasReorder}
         >
             {hasChecks && hasCheckAll && <CheckCell>
                 <CheckboxInput
@@ -86,6 +87,7 @@ function TableHead(props) {
                 />
             </CheckCell>}
             {hasChecks && !hasCheckAll && <th />}
+            {hasReorder && <th className="table-grip" />}
 
             {items}
 
@@ -117,6 +119,7 @@ TableHead.propTypes = {
     isEditable     : PropTypes.bool,
     setShowEdit    : PropTypes.func,
     handleColWidth : PropTypes.func,
+    hasReorder     : PropTypes.bool,
     hasSorting     : PropTypes.bool,
     sort           : PropTypes.object,
     fetch          : PropTypes.func,
@@ -138,6 +141,7 @@ TableHead.defaultProps = {
     hasActions    : false,
     isEditable    : false,
     hasSorting    : false,
+    hasReorder    : false,
 };
 
 export default TableHead;

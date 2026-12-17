@@ -8,7 +8,7 @@ import Responsive           from "../../Core/Responsive";
 
 
 // Styles
-const TRow = Styled.tr.attrs(({ hasHover, hasChecks, hasActions, isEditable, isSelected }) => ({ hasHover, hasChecks, hasActions, isEditable, isSelected }))`
+const TRow = Styled.tr.attrs(({ hasHover, hasChecks, hasActions, hasReorder, isEditable, isSelected }) => ({ hasHover, hasChecks, hasActions, hasReorder, isEditable, isSelected }))`
     box-sizing: border-box;
     display: flex;
     width: 100%;
@@ -60,6 +60,20 @@ const TRow = Styled.tr.attrs(({ hasHover, hasChecks, hasActions, isEditable, isS
         }
     `}
 
+    ${(props) => props.hasReorder && `
+        th.table-grip,
+        td.table-grip {
+            display: flex;
+            box-sizing: border-box;
+            flex: 0 0 var(--table-grip-width);
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            color: var(--darkest-gray);
+            font-size: 16px;
+        }
+    `}
+
     ${(props) => props.hasActions ? `
         th:last-child,
         td:last-child {
@@ -102,6 +116,9 @@ const TRow = Styled.tr.attrs(({ hasHover, hasChecks, hasActions, isEditable, isS
             td, th {
                 border-bottom: none;
             }
+            .table-grip {
+                display: none;
+            }
             &:hover td {
                 background-color: transparent;
             }
@@ -137,7 +154,7 @@ const TRow = Styled.tr.attrs(({ hasHover, hasChecks, hasActions, isEditable, isS
  */
 function TableRowCnt(props) {
     const {
-        className, hasHover, hasChecks, hasActions,
+        className, hasHover, hasChecks, hasActions, hasReorder,
         isEditable, isSelected, onClick, onDoubleClick, onContextMenu, onMouseDown, children,
     } = props;
 
@@ -148,6 +165,7 @@ function TableRowCnt(props) {
         hasHover={hasHover}
         hasChecks={hasChecks}
         hasActions={hasActions}
+        hasReorder={hasReorder}
         isEditable={isEditable}
         isSelected={isSelected}
         onClick={onClick}
@@ -168,6 +186,7 @@ TableRowCnt.propTypes = {
     hasHover      : PropTypes.bool,
     hasChecks     : PropTypes.bool,
     hasActions    : PropTypes.bool,
+    hasReorder    : PropTypes.bool,
     isEditable    : PropTypes.bool,
     isSelected    : PropTypes.bool,
     onClick       : PropTypes.func,
@@ -186,6 +205,7 @@ TableRowCnt.defaultProps = {
     hasHover   : false,
     hasChecks  : false,
     hasActions : false,
+    hasReorder : false,
     isEditable : false,
 };
 

@@ -7,6 +7,7 @@ import Utils                from "../../Utils/Utils";
 // Components
 import TableRowCnt          from "../Table/TableRowCnt";
 import IconLink             from "../Link/IconLink";
+import Icon                 from "../Common/Icon";
 import CheckboxInput        from "../InputType/CheckboxInput";
 
 
@@ -20,7 +21,7 @@ function TableRow(props) {
     const {
         className, hasChecks, hasActions, noMenu, isEditable, isSelected, elemID,
         handleRowClick, handleRowDoubleClick, handleMenuOpen, columns, checked, setChecked,
-        onMouseDown, children,
+        hasReorder, handleGrab, onMouseDown, children,
     } = props;
 
     // The References
@@ -115,6 +116,7 @@ function TableRow(props) {
         hasActions={hasActions}
         isEditable={isEditable}
         isSelected={isSelected}
+        hasReorder={hasReorder}
         hasHover
     >
         {hasChecks && <td>
@@ -123,6 +125,14 @@ function TableRow(props) {
                 isChecked={checked.includes(elemID)}
                 onChange={handleChange}
                 onClick={handleCheckboxClick}
+            />
+        </td>}
+
+        {hasReorder && <td className="table-grip" onClick={(e) => e.stopPropagation()}>
+            <Icon
+                icon="drag"
+                cursor="grab"
+                onMouseDown={(e) => handleGrab(e, elemID)}
             />
         </td>}
 
@@ -160,6 +170,8 @@ TableRow.propTypes = {
     columns              : PropTypes.array,
     checked              : PropTypes.array,
     setChecked           : PropTypes.func,
+    hasReorder           : PropTypes.bool,
+    handleGrab           : PropTypes.func,
     children             : PropTypes.any,
 };
 
@@ -173,6 +185,7 @@ TableRow.defaultProps = {
     noMenu     : false,
     isEditable : false,
     isSelected : false,
+    hasReorder : false,
 };
 
 export default TableRow;

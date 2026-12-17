@@ -26,7 +26,7 @@ import ScrollFade           from "../Common/ScrollFade";
 
 
 // Styles
-const Wrapper = Styled.div.attrs(({ inDialog, hasFilter, hasTabs, hasAlert, hasPaging, hasFooter, hasChecks, hasActions, notFixed, isEditable, extraSpace }) => ({ inDialog, hasFilter, hasTabs, hasAlert, hasPaging, hasFooter, hasChecks, hasActions, notFixed, isEditable, extraSpace }))`
+const Wrapper = Styled.div.attrs(({ inDialog, hasFilter, hasTabs, hasAlert, hasPaging, hasFooter, hasChecks, hasActions, hasReorder, notFixed, isEditable, extraSpace }) => ({ inDialog, hasFilter, hasTabs, hasAlert, hasPaging, hasFooter, hasChecks, hasActions, hasReorder, notFixed, isEditable, extraSpace }))`
     ${(props) => props.inDialog ? `
         --table-height: calc(var(--dialog-content, var(--dialog-body)) - 2px);
     ` : `
@@ -42,6 +42,7 @@ const Wrapper = Styled.div.attrs(({ inDialog, hasFilter, hasTabs, hasAlert, hasP
 
     --table-checks-width: ${(props) => props.hasChecks ? "28px" : "0px"};
     --table-actions-width: ${(props) => props.hasActions || props.isEditable ? "40px" : "0px"};
+    --table-grip-width: ${(props) => props.hasReorder ? "28px" : "0px"};
 
     position: relative;
 
@@ -86,7 +87,7 @@ const Container = Styled.table.attrs(({ isEditable, totalWidth, minWidth, hasAct
     }
 
     ${(props) => props.isEditable && `
-        min-width: calc(${props.totalWidth}px + var(--table-checks-width) + var(--table-actions-width));
+        min-width: calc(${props.totalWidth}px + var(--table-checks-width) + var(--table-grip-width) + var(--table-actions-width));
     `}
 
     ${(props) => props.isEditable && props.scrollsLeft && `
@@ -166,7 +167,7 @@ function Table(props) {
     const {
         isHidden, className, sort, fetch, isLoading, none, hideEmpty,
         noClick, onRowClick, onRowDoubleClick, inDialog, hasFade, hasFilter, hasTabs, hasAlert,
-        noSorting, notFixed, columnData, onColumnEdit,
+        noSorting, notFixed, columnData, onColumnEdit, onReorder,
         checked, setChecked, hasCheckAll, extraSpace, minWidth, children,
     } = props;
 
@@ -438,6 +439,7 @@ function Table(props) {
     const showMenu      = hasActions && Boolean(menuID !== null && menuTop);
     const hasSorting    = !noSorting && !Utils.isEmpty(sort);
     const hasChecks     = Boolean(checked && setChecked);
+    const hasReorder    = Boolean(onReorder);
     const isCheckedAll  = hasChecks && checked.length === elemIDs.length;
     const isCheckedSome = hasChecks && checked.length > 0;
 
@@ -455,6 +457,7 @@ function Table(props) {
                 hasCheckAll, isCheckedAll, isCheckedSome, handleCheckAll,
                 hasActions, isEditable, setShowEdit, handleColWidth,
                 handleRowClick, handleRowDoubleClick, handleMenuOpen,
+                hasReorder, onReorder,
             }));
         }
     }
@@ -518,6 +521,7 @@ function Table(props) {
         hasFooter={hasFooter}
         hasChecks={hasChecks}
         hasActions={hasActions}
+        hasReorder={hasReorder}
         notFixed={notFixed}
         isEditable={isEditable}
         extraSpace={extraSpace}
@@ -590,6 +594,7 @@ Table.propTypes = {
     notFixed         : PropTypes.bool,
     columnData       : PropTypes.array,
     onColumnEdit     : PropTypes.func,
+    onReorder        : PropTypes.func,
     checked          : PropTypes.array,
     setChecked       : PropTypes.func,
     hasCheckAll      : PropTypes.bool,

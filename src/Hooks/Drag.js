@@ -111,7 +111,7 @@ function useDrag(onDrop, gridMode = false) {
         const { node, nodeBounds, wrapperBounds, isChild, children } = stateRef.current;
 
         const childCount = children.length;
-        const gap        = (wrapperBounds.height - nodeBounds.height * childCount) / (childCount - 1);
+        const gap        = getListGap(children, wrapperBounds, nodeBounds);
         const height     = nodeBounds.height + gap;
 
         stateRef.current.gap = gap;
@@ -139,6 +139,20 @@ function useDrag(onDrop, gridMode = false) {
             }
             children.push(node);
         }
+    };
+
+    // Returns the Gap between the Items of a List. It is taken from the first 2 Items, as the
+    // Wrapper can be taller than its Items, like the body of a Table with a minimum height
+    const getListGap = (children, wrapperBounds, nodeBounds) => {
+        if (children.length < 2) {
+            return 0;
+        }
+        const first  = children[0].getBoundingClientRect();
+        const second = children[1].getBoundingClientRect();
+        if (second.top > first.top) {
+            return Math.max(second.top - first.bottom, 0);
+        }
+        return (wrapperBounds.height - nodeBounds.height * children.length) / (children.length - 1);
     };
 
     // Start the Grid Drag
