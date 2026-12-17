@@ -204,23 +204,9 @@ function TextareaInput(props) {
         handleAutoGrow();
     }, [ value, minRows ]);
 
-    React.useEffect(() => {
-        const observer = new IntersectionObserver(([ entry ]) => {
-            if (inputRef.current && entry.isIntersecting) {
-                handleAutoGrow();
-            }
-        });
-
-        if (inputRef.current) {
-            observer.observe(inputRef.current);
-        }
-        return () => {
-            observer.disconnect();
-        };
-    }, [ inputRef.current ]);
-
     // A narrower or wider Textarea fits a different amount of lines, but only the width is
-    // checked, as the rows that change here also change the height
+    // checked, as the rows that change here also change the height. A hidden Textarea has no
+    // width, so this also resizes it once it is shown, and never when it is scrolled into view
     React.useEffect(() => {
         const node = inputRef.current;
         if (!node) {
