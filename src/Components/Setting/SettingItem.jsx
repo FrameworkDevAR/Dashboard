@@ -25,7 +25,7 @@ const Content = Styled.div`
  */
 function SettingItem(props) {
     const {
-        isHidden, isDimmed, className, elemID, index,
+        isHidden, isSelected, isDimmed, className, elemID, index,
         onGrab, onClick, onEdit, onDelete, actions, children,
     } = props;
 
@@ -36,6 +36,7 @@ function SettingItem(props) {
     }
     return <DetailCard
         className={className}
+        isSelected={isSelected}
         isDimmed={isDimmed}
         onSort={onGrab ? (e) => onGrab(e, elemID, index) : undefined}
         onClick={onClick || onEdit}
@@ -66,17 +67,18 @@ function SettingItem(props) {
  * @type {object} propTypes
  */
 SettingItem.propTypes = {
-    isHidden  : PropTypes.bool,
-    isDimmed  : PropTypes.bool,
-    className : PropTypes.string,
-    elemID    : PropTypes.oneOfType([ PropTypes.number, PropTypes.string ]).isRequired,
-    index     : PropTypes.number,
-    onGrab    : PropTypes.func,
-    onClick   : PropTypes.func,
-    onEdit    : PropTypes.func,
-    onDelete  : PropTypes.func,
-    actions   : PropTypes.any,
-    children  : PropTypes.any,
+    isHidden   : PropTypes.bool,
+    isSelected : PropTypes.bool,
+    isDimmed   : PropTypes.bool,
+    className  : PropTypes.string,
+    elemID     : PropTypes.oneOfType([ PropTypes.number, PropTypes.string ]).isRequired,
+    index      : PropTypes.number,
+    onGrab     : PropTypes.func,
+    onClick    : PropTypes.func,
+    onEdit     : PropTypes.func,
+    onDelete   : PropTypes.func,
+    actions    : PropTypes.any,
+    children   : PropTypes.any,
 };
 
 /**
