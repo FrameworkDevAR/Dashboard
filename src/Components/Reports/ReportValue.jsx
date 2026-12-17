@@ -20,7 +20,7 @@ const COLORS = [
 ];
 
 // Styles
-const Container = Styled.div.attrs(({ withLinks, isSmall, color }) => ({ withLinks, isSmall, color }))`
+const Container = Styled.div.attrs(({ withLinks, isSmall, isInline, color }) => ({ withLinks, isSmall, isInline, color }))`
     --value-color: ${(props) => props.color};
 
     position: relative;
@@ -50,6 +50,12 @@ const Container = Styled.div.attrs(({ withLinks, isSmall, color }) => ({ withLin
     @media (max-width: ${Responsive.WIDTH_FOR_DETAILS}px) {
         padding: ${(props) => props.isSmall ? "6px 10px" : "16px"};
     }
+
+    ${(props) => props.isInline && `
+        @media (max-width: ${Responsive.WIDTH_FOR_MOBILE}px) {
+            gap: 8px;
+        }
+    `}
 `;
 
 const Content = Styled.div.attrs(({ isInline }) => ({ isInline }))`
@@ -64,16 +70,29 @@ const Content = Styled.div.attrs(({ isInline }) => ({ isInline }))`
         align-items: center;
         justify-content: space-between;
         gap: 12px;
+
+        @media (max-width: ${Responsive.WIDTH_FOR_MOBILE}px) {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+        }
     `}
 `;
 
-const Header = Styled.header`
+const Header = Styled.header.attrs(({ isInline }) => ({ isInline }))`
     display: flex;
     align-items: center;
     gap: 8px;
+
+    ${(props) => props.isInline && `
+        @media (max-width: ${Responsive.WIDTH_FOR_MOBILE}px) {
+            flex-wrap: wrap;
+            gap: 2px;
+        }
+    `}
 `;
 
-const Title = Styled(Html).attrs(({ isSmall }) => ({ isSmall }))`
+const Title = Styled(Html).attrs(({ isSmall, isInline }) => ({ isSmall, isInline }))`
     font-size: ${(props) => props.isSmall ? "14px" : "16px"};
     display: flex;
     flex-direction: row;
@@ -84,6 +103,12 @@ const Title = Styled(Html).attrs(({ isSmall }) => ({ isSmall }))`
     b {
         white-space: nowrap;
     }
+
+    ${(props) => props.isInline && `
+        @media (max-width: ${Responsive.WIDTH_FOR_MOBILE}px) {
+            font-size: 13px;
+        }
+    `}
 `;
 
 const Help = Styled(Icon)`
@@ -114,6 +139,10 @@ const Amount = Styled.div.attrs(({ color, isSmall, isInline }) => ({ color, isSm
         flex-shrink: 0;
         font-size: 32px;
         line-height: 1;
+
+        @media (max-width: ${Responsive.WIDTH_FOR_MOBILE}px) {
+            font-size: 24px;
+        }
     `}
 `;
 
@@ -125,7 +154,7 @@ const Detail = Styled.span`
     color: var(--font-lighter);
 `;
 
-const Iconography = Styled(Icon).attrs(({ color, background, isSmall }) => ({ color, background, isSmall }))`
+const Iconography = Styled(Icon).attrs(({ color, background, isSmall, isInline }) => ({ color, background, isSmall, isInline }))`
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -135,6 +164,13 @@ const Iconography = Styled(Icon).attrs(({ color, background, isSmall }) => ({ co
     border-radius: var(--border-radius-medium);
     color: ${(props) => props.color};
     background-color: ${(props) => props.background};
+
+    ${(props) => props.isInline && `
+        @media (max-width: ${Responsive.WIDTH_FOR_MOBILE}px) {
+            width: 36px;
+            height: 36px;
+        }
+    `}
 `;
 
 const Arrow = Styled(Icon)`
@@ -144,6 +180,10 @@ const Arrow = Styled(Icon)`
     opacity: 0;
     transform: translateX(-4px);
     transition: opacity 0.2s, transform 0.2s;
+
+    @media (max-width: ${Responsive.WIDTH_FOR_MOBILE}px) {
+        display: none;
+    }
 `;
 
 const Unread = Styled.div`
@@ -190,6 +230,7 @@ function ReportValue(props) {
     return <Container
         withLinks={withLinks}
         isSmall={isSmall}
+        isInline={isInline}
         color={color}
         onClick={handleClick}
     >
@@ -199,10 +240,11 @@ function ReportValue(props) {
             background={background}
             size={isSmall ? "22" : "28"}
             isSmall={isSmall}
+            isInline={isInline}
         />
         <Content isInline={isInline}>
-            <Header>
-                <Title message={label} isSmall={isSmall} />
+            <Header isInline={isInline}>
+                <Title message={label} isSmall={isSmall} isInline={isInline} />
                 {!!tooltip && <Help
                     icon="help"
                     tooltip={tooltip}
