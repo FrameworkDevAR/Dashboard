@@ -84,6 +84,13 @@ const Rename = Styled.div`
     height: calc(var(--header-height) - var(--main-padding) - 12px);
 `;
 
+const Help = Styled(Icon)`
+    flex-shrink: 0;
+    margin: 0 auto 0 6px;
+    color: var(--font-lighter);
+    cursor: help;
+`;
+
 const RenameIcon = Styled(Icon)`
     display: flex;
     align-items: center;
@@ -190,7 +197,7 @@ const CollapsedTitle = Styled(Header)`
  */
 function BoardColumn(props) {
     const {
-        className, columnID, name, color, amount, actions, subtitle,
+        className, columnID, name, color, tooltip, amount, actions, subtitle,
         footer, isLoading, onScrollEnd, onRename, children,
     } = props;
 
@@ -280,7 +287,19 @@ function BoardColumn(props) {
                     autoFocus
                 />
             </Rename>}
-            {!isRenaming && <Title message={name} icon="circle" iconColor={color}>
+            {!isRenaming && <Title
+                message={name}
+                icon="circle"
+                iconColor={color}
+                tabs={Boolean(tooltip) && <Help
+                    icon="help"
+                    size="16"
+                    tooltip={tooltip}
+                    tooltipWidth={300}
+                    tooltipDelay={0.1}
+                    tooltipBreaks
+                />}
+            >
                 <IconLink
                     variant="black"
                     icon="prev"
@@ -316,6 +335,7 @@ BoardColumn.propTypes = {
     columnID    : PropTypes.number.isRequired,
     name        : PropTypes.string.isRequired,
     color       : PropTypes.string,
+    tooltip     : PropTypes.string,
     amount      : PropTypes.oneOfType([ PropTypes.number, PropTypes.string ]),
     actions     : PropTypes.any,
     subtitle    : PropTypes.any,

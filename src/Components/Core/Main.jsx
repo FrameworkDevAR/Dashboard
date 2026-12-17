@@ -11,6 +11,10 @@ import Utils                from "../../Utils/Utils";
 
 // Constants
 const ANIMATION_TIME = 200;
+const ACTION_ELEMS   = [
+    ".board-card", ".pills", ".details", ".dialog", ".backdrop", ".menu-content",
+    "a", "button", "input", "textarea", "select", "label", "li", "tbody", "th",
+].join(", ");
 
 // Styles
 const Content = Styled.main.attrs(({ withNavigation, isCollapsed, withDetails, wideDetails, largeDetails, isTransparent, withScroll, isAnimated }) => ({ withNavigation, isCollapsed, withDetails, wideDetails, largeDetails, isTransparent, withScroll, isAnimated }))`
@@ -64,7 +68,7 @@ const Content = Styled.main.attrs(({ withNavigation, isCollapsed, withDetails, w
 function Main(props) {
     const {
         className, withNavigation, withDetails, wideDetails, largeDetails,
-        isTransparent, withScroll, children,
+        isTransparent, withScroll, onUnselect, children,
     } = props;
 
     const isForMenu   = Responsive.useIsForMenu();
@@ -73,6 +77,8 @@ function Main(props) {
 
 
     // The References
+    const mainRef        = React.useRef(null);
+    const unselectRef    = React.useRef(null);
     const timerRef       = React.useRef(0);
     const interactionRef = React.useRef(false);
 
@@ -111,9 +117,45 @@ function Main(props) {
         return () => Utils.clearTimeout(timerRef);
     }, [ isAnimated, shownPanels ]);
 
+    // Unselects with a click on an empty part of the page, which can also be in the header or in
+    // the menu around this component, and not on a card or on something that does more
+    const canUnselect = Boolean(onUnselect);
+    unselectRef.current = onUnselect;
+    React.useEffect(() => {
+        if (!canUnselect) {
+            return undefined;
+        }
+
+        // An element that was removed by the click is no longer in the page
+        const isEmptyPart = (target) => {
+            const page = mainRef.current?.parentElement?.closest("main") || mainRef.current;
+            return Boolean(page?.contains(target) && !target.closest(ACTION_ELEMS));
+        };
+
+        // A drag that starts in the Details and ends outside also gives a click, so the
+        // place where the mouse was pressed has to be empty too
+        let isPressed = false;
+        const handlePress = (e) => {
+            isPressed = isEmptyPart(e.target);
+        };
+        const handleClick = (e) => {
+            if (isPressed && isEmptyPart(e.target)) {
+                unselectRef.current(e);
+            }
+        };
+
+        window.addEventListener("mousedown", handlePress, true);
+        window.addEventListener("click", handleClick);
+        return () => {
+            window.removeEventListener("mousedown", handlePress, true);
+            window.removeEventListener("click", handleClick);
+        };
+    }, [ canUnselect ]);
+
 
     // Do the Render
     return <Content
+        ref={mainRef}
         className={`main ${className}`}
         withNavigation={withNavigation}
         isCollapsed={isCollapsed}
@@ -140,6 +182,7 @@ Main.propTypes = {
     largeDetails   : PropTypes.bool,
     isTransparent  : PropTypes.bool,
     withScroll     : PropTypes.bool,
+    onUnselect     : PropTypes.func,
     children       : PropTypes.any,
 };
 

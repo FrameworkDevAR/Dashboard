@@ -10,6 +10,7 @@ import CircularLoader       from "../Loader/CircularLoader";
 // Styles
 const Container = Styled.div`
     flex-grow: 2;
+    align-self: stretch;
     min-height: 0;
     display: flex;
     justify-content: center;
