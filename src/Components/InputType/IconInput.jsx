@@ -45,7 +45,7 @@ const Indicator = Styled.div.attrs(({ bounds, isAnimated }) => ({ bounds, isAnim
     `}
 `;
 
-const Item = Styled.button.attrs(({ isSelected }) => ({ isSelected }))`
+const Item = Styled.button.attrs(({ isSelected, isToggle, isOpen }) => ({ isSelected, isToggle, isOpen }))`
     box-sizing: border-box;
     position: relative;
     z-index: 1;
@@ -75,6 +75,14 @@ const Item = Styled.button.attrs(({ isSelected }) => ({ isSelected }))`
         cursor: default;
     }
 
+    ${(props) => props.isToggle && `
+        color: var(--darkest-gray);
+    `}
+    ${(props) => props.isOpen && `
+        .icon {
+            rotate: 180deg;
+        }
+    `}
     ${(props) => props.isSelected && `
         &, &:hover:not(:disabled) {
             border-color: color-mix(in srgb, var(--border-color-medium), var(--input-border-hover));
@@ -92,7 +100,7 @@ const Item = Styled.button.attrs(({ isSelected }) => ({ isSelected }))`
  */
 function IconInput(props) {
     const {
-        className, isDisabled, name, value, options, columns, iconPrefix,
+        className, isDisabled, name, value, options, columns, maxRows, iconPrefix,
         onChange, onFocus, onBlur,
     } = props;
 
@@ -105,6 +113,7 @@ function IconInput(props) {
     // that is loaded and the size that is measured have to show it in place at once
     const [ bounds,     setBounds     ] = React.useState({ left : 0, top : 0, width : 0, height : 0 });
     const [ isAnimated, setIsAnimated ] = React.useState(false);
+    const [ isExpanded, setIsExpanded ] = React.useState(false);
 
 
     // Moves the Indicator to the selected Icon, using the observer as the input can
@@ -133,7 +142,7 @@ function IconInput(props) {
         const observer = new ResizeObserver(update);
         observer.observe(node);
         return () => observer.disconnect();
-    }, [ value, options?.length ]);
+    }, [ value, options?.length, isExpanded ]);
 
 
     // Clears the Timer
@@ -150,10 +159,24 @@ function IconInput(props) {
     };
 
 
+    // With a limit of rows only the first ones are shown and the last place is the button
+    // that shows the rest, where a selected icon that is hidden takes the place before it
+    const list     = options || [];
+    const limit    = Number(maxRows) * Number(columns);
+    const hasLimit = limit > 1 && list.length > limit;
+    let   icons    = list;
+    if (hasLimit && !isExpanded) {
+        icons = list.slice(0, limit - 1);
+        if (value && !icons.includes(value) && list.includes(value)) {
+            icons[icons.length - 1] = value;
+        }
+    }
+
+
     // Do the Render
     return <List ref={listRef} className={className} columns={columns} data-name={name}>
         <Indicator bounds={bounds} isAnimated={isAnimated} />
-        {(options || []).map((icon) => <Item
+        {icons.map((icon) => <Item
             key={icon}
             type="button"
             className={value === icon ? "picker-selected" : ""}
@@ -165,6 +188,17 @@ function IconInput(props) {
         >
             <Icon icon={`${iconPrefix}${icon}`} />
         </Item>)}
+        {hasLimit && <Item
+            type="button"
+            isToggle
+            isOpen={isExpanded}
+            disabled={isDisabled}
+            onClick={() => setIsExpanded(!isExpanded)}
+            onFocus={onFocus}
+            onBlur={onBlur}
+        >
+            <Icon icon="expand" />
+        </Item>}
     </List>;
 }
 
@@ -179,6 +213,7 @@ IconInput.propTypes = {
     value      : PropTypes.string,
     options    : PropTypes.array,
     columns    : PropTypes.number,
+    maxRows    : PropTypes.oneOfType([ PropTypes.string, PropTypes.number ]),
     iconPrefix : PropTypes.string,
     onChange   : PropTypes.func.isRequired,
     onFocus    : PropTypes.func,
@@ -194,6 +229,7 @@ IconInput.defaultProps = {
     isDisabled : false,
     value      : "",
     columns    : 8,
+    maxRows    : 0,
     iconPrefix : "",
 };
 
